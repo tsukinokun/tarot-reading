@@ -100,4 +100,9 @@
 
 ## フォント
 
-エンジン組み込みの Noto Sans CJK JP（SIL Open Font License。`External/TsukinoEngine/THIRD_PARTY_NOTICES.md`）。
+| ファイル | 書体 | ライセンス | 入手元 |
+|---|---|---|---|
+| `Assets/Fonts/ShipporiMincho-Regular.ttf` | Shippori Mincho Regular（FONTDASU） | SIL Open Font License 1.1（`Assets/Fonts/OFL-ShipporiMincho.txt`） | [google/fonts](https://github.com/google/fonts/tree/main/ofl/shipporimincho) |
+| `Assets/Fonts/ShipporiMincho-Bold.ttf` | Shippori Mincho Bold（FONTDASU） | 同上 | 同上 |
+
+ほかにエンジン組み込みの Noto Sans CJK JP（SIL Open Font License。`External/TsukinoEngine/THIRD_PARTY_NOTICES.md`）も含まれます。

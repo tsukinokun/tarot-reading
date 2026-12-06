@@ -1,0 +1,22 @@
+{
+    "tuning": {
+        "dealStart": 0.35,
+        "dealInterval": 0.2,
+        "deal": { "seconds": 0.55, "arc": 0.45, "punch": 0.06 },
+        "flip": { "seconds": 0.55, "arc": 0.42, "punch": 0.08 },
+        "focus": { "seconds": 0.45, "arc": 0.18, "punch": 0.0 },
+        "unfocus": { "seconds": 0.45, "arc": 0.22, "punch": 0.04 },
+        "hoverLift": 0.08,
+        "hoverScale": 1.05,
+        "tagScaleBase": 2.5,
+        "tagScaleMin": 0.42,
+        "tagScaleMax": 0.6,
+        "cameraPitch": 0.96,
+        "cameraSharpness": 3.5,
+        "frameLeftShare": 0.6,
+        "frameFill": 0.9,
+        "minDistance": 2.6,
+        "focusDepth": 1.75,
+        "focusScreenX": -0.36
+    }
+}

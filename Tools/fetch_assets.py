@@ -5,6 +5,7 @@
 
 カード: 「RWS Tarot 1910」の 78 枚（Pamela Colman Smith, 1910, Public domain）
 BGM   : Michael Laucke による Satie「ジムノペディ」第1番・第2番の録音（Public domain）
+書体  : Shippori Mincho（FONTDASU, SIL Open Font License 1.1）。google/fonts の GitHub から取得
 
 取得した各ファイルの出典・作者・ライセンスは Tools/asset_sources.json に書き出す（CREDITS.md の元）。
 """
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CARD_DIR = ROOT / "Assets" / "Textures" / "Cards"
 MAT_DIR = ROOT / "Assets" / "Materials" / "Cards"
 MUSIC_DIR = ROOT / "Assets" / "Music"
+FONT_DIR = ROOT / "Assets" / "Fonts"
 SOURCES = ROOT / "Tools" / "asset_sources.json"
 
 API = "https://commons.wikimedia.org/w/api.php"
@@ -45,6 +47,32 @@ MUSIC = {
     "gymnopedie1.flac": "File:Satie Gymnopedie No 1 performed by Michael Laucke.flac",
     "gymnopedie2.flac": "File:Satie Gymnopedie No 2 performed by Michael Laucke.flac",
 }
+
+FONT_BASE = "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/"
+FONTS = {
+    # 保存名: (取得するファイル, .dfont の名前, FaceName, 基準の大きさ)
+    "ShipporiMincho-Regular.ttf": ("ShipporiMincho-Regular.ttf", "Mincho.dfont", "Shippori Mincho", 40),
+    "ShipporiMincho-Bold.ttf": ("ShipporiMincho-Bold.ttf", "MinchoBold.dfont", "Shippori Mincho Bold", 48),
+}
+
+
+def fetch_fonts(force: bool, sources: dict[str, dict]) -> None:
+    """明朝体と OFL の文面を取得し、エンジンの .dfont を書く。"""
+    FONT_DIR.mkdir(parents=True, exist_ok=True)
+    license_path = FONT_DIR / "OFL-ShipporiMincho.txt"
+    if force or not license_path.exists():
+        license_path.write_bytes(http_get(FONT_BASE + "OFL.txt"))
+    for name, (remote, dfont, face, size) in FONTS.items():
+        out = FONT_DIR / name
+        if force or not out.exists():
+            print(f"[font] {remote}", flush=True)
+            out.write_bytes(http_get(FONT_BASE + remote))
+        (FONT_DIR / dfont).write_text(
+            f"# 自動生成（Tools/fetch_assets.py）\nFaceName = {face}\nSourceFile = {name}\nSize = {size}\n", encoding="utf-8")
+        sources[f"Assets/Fonts/{name}"] = {
+            "title": f"Shippori Mincho ({remote})", "page": "https://github.com/google/fonts/tree/main/ofl/shipporimincho",
+            "license": "OFL-1.1", "credit": "FONTDASU / Shippori Mincho Project Authors", "date": "",
+        }
 
 
 def card_titles() -> dict[str, str]:
@@ -154,12 +182,15 @@ def main() -> int:
             "credit": meta(info, "Credit"), "date": meta(info, "DateTimeOriginal"),
         }
 
+    # --- 書体 ---
+    fetch_fonts(force, sources)
+
     SOURCES.write_text(json.dumps(sources, ensure_ascii=False, indent=2), encoding="utf-8")
-    bad = {k: v["license"] for k, v in sources.items() if v["license"] not in ("Public domain", "CC0")}
+    bad = {k: v["license"] for k, v in sources.items() if v["license"] not in ("Public domain", "CC0", "OFL-1.1")}
     if bad:
-        print("!! PD / CC0 でない素材があります:", bad)
+        print("!! PD / CC0 / OFL でない素材があります:", bad)
         return 1
-    print(f"完了: カード {len(titles)} 枚, BGM {len(MUSIC)} 曲（すべて PD / CC0）")
+    print(f"完了: カード {len(titles)} 枚, BGM {len(MUSIC)} 曲（PD）, 書体 {len(FONTS)} 本（OFL）")
     return 0
 
 

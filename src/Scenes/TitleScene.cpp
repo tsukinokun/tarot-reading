@@ -1,115 +1,167 @@
 //----------------------------------------------------------------------------
 //! @file   TitleScene.cpp
-//! @brief  スプレッドを選ぶ最初の画面
-//! @note   いまは素材の見え方を確かめる仮の中身。札のどれかをクリックすると占いの画面（スリーカード）へ進む
+//! @brief  最初の画面の実装
+//! @note   左下に大きな札 3 枚、右下に「ほかの占い」の短冊 4 枚、右上に吊るした名札 3 枚（今日の一枚・図鑑・記録）。
+//!         グリッドに揃えず、大きさ・傾き・高さを 1 つずつ変えて重ねる。
 //----------------------------------------------------------------------------
 #include <Scenes/TitleScene.hpp>
 
+#include <Motion/CardMotion.hpp>
+#include <Scenes/GalleryScene.hpp>
+#include <Scenes/HistoryScene.hpp>
 #include <Scenes/ReadingScene.hpp>
+#include <Table/CameraRig.hpp>
+#include <Table/TableCard.hpp>
+#include <Tarot/Spread.hpp>
+#include <UI/Ornate.hpp>
+#include <UI/UIMotion.hpp>
 
-#include <Tsukino/BuiltIn/ECS/Component/DirectionalLightComponent.hpp>
-#include <Tsukino/BuiltIn/ECS/Component/ModelComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/PointerTargetComponent.hpp>
-#include <Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp>
-#include <Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/UI/UITweenUtility.hpp>
 #include <Tsukino/Core/Log.hpp>
 #include <Tsukino/EngineIntegration/EngineAPI.hpp>
-#include <Tsukino/EngineIntegration/EngineContext.hpp>
 #include <Tsukino/EngineIntegration/Scene/SceneHelpers.hpp>
-#include <Tsukino/Renderer/Renderer.hpp>
 
-#include <cmath>
-#include <memory>
 #include <string>
 
 namespace Tarot {
 
     using namespace Tsukino::EngineIntegration;
     using namespace Tsukino::BuiltIn::ECS;
+    using UI::TextStyle;
 
     namespace {
-        // sRGB（見た目の色）を linear へ
-        hlslpp::float4 Srgb(float r, float g, float b, float a = 1.0f) {
-            return hlslpp::float4(std::pow(r, 2.2f), std::pow(g, 2.2f), std::pow(b, 2.2f), a);
+        constexpr float kOpenDelay = 0.18f;    // 押してから画面が移るまで（弾みを見せる）
+
+        std::unique_ptr<GameSceneBase> OpenSpread(SpreadId id) {
+            ReadingOptions options;
+            options.spread = id;
+            return std::make_unique<ReadingScene>(options);
         }
 
-        // テーブルに平らに置いた板（カード・卓）を作り、マテリアルを差し替える
-        Tsukino::ECS::Entity CreateFlat(Tsukino::ECS::Scene& scene, const std::string& material, const hlslpp::float3& position,
-                                        const hlslpp::float3& scale, float yaw) {
-            auto  e = CreatePrimitive(scene, PrimitiveShape::Plane, position, scale);
-            auto& r = scene.GetRegistry();
-            r.GetComponent<ModelComponent>(e).materials.assign(1, Tsukino::Asset::AssetRef(LoadAsset(scene, material)));
-            auto& t                                      = r.GetComponent<TransformComponent>(e);
-            t.rotation                                   = hlslpp::quaternion::rotation_y(yaw);
-            t.dirty                                      = true;
-            return e;
-        }
-
-        // 事前生成した画像をそのままの大きさで画面に置く
-        Tsukino::ECS::Entity CreateImage(Tsukino::ECS::Scene& scene, const std::string& path, const hlslpp::float2& topLeft,
-                                         const hlslpp::float2& size, int sortOrder, bool clickable = false) {
-            auto  e = CreateUIPanel(scene, topLeft, size, hlslpp::float4(1, 1, 1, 1), entt::null, sortOrder, clickable);
-            scene.GetRegistry().GetComponent<SpriteComponent>(e).textureHandle = LoadAsset(scene, path);
-            return e;
-        }
     }    // namespace
 
     void TitleScene::OnInitialize(EngineAPI&) {
         AddDefaultSystems(m_scene);
         AddDefaultUISystems(m_scene);
-
-        // --- 3D: 卓とカード ---
-        AddCamera(m_scene, hlslpp::float3(0.0f, 4.6f, -3.4f), hlslpp::float3(0.0f, 0.0f, 0.2f));
-        auto  light = AddDirectionalLight(m_scene, hlslpp::float3(0.35f, -1.0f, 0.5f), 2.2f);
-        auto& lc    = m_scene.GetRegistry().GetComponent<DirectionalLightComponent>(light);
-        lc.color    = hlslpp::float3(1.0f, 0.78f, 0.52f);    // 蝋燭の琥珀色
-
-        CreateFlat(m_scene, "Assets/Materials/Table.tmat", hlslpp::float3(0, 0, 0), hlslpp::float3(12, 1, 8), 0.0f);
-        const hlslpp::float3 card(0.62f, 1.0f, 1.07f);
-        CreateFlat(m_scene, "Assets/Materials/Cards/major17.tmat", hlslpp::float3(-0.9f, 0.01f, 0.3f), card, -0.06f);
-        CreateFlat(m_scene, "Assets/Materials/Cards/swords13.tmat", hlslpp::float3(0.0f, 0.01f, 0.4f), card, 0.03f);
-        CreateFlat(m_scene, "Assets/Materials/Cards/back.tmat", hlslpp::float3(0.95f, 0.01f, 0.25f), card, 0.09f);
-
-        // --- 画面 UI ---
+        UI::AddUIMotionSystems(m_scene);
+        CreateTable();
         AddUICamera(m_scene, hlslpp::float2(1280, 720));
-        CreateImage(m_scene, "Assets/Textures/UI/panel_title.png", hlslpp::float2(36, 22), hlslpp::float2(554, 246), 10);
-        CreateText(m_scene);
-        m_charms[0] = CreateImage(m_scene, "Assets/Textures/UI/charm_oracle.png", hlslpp::float2(64, 372), hlslpp::float2(230, 334), 10, true);
-        m_charms[1] = CreateImage(m_scene, "Assets/Textures/UI/charm_three.png", hlslpp::float2(262, 400), hlslpp::float2(268, 300), 11, true);
-        m_charms[2] = CreateImage(m_scene, "Assets/Textures/UI/charm_celtic.png", hlslpp::float2(500, 356), hlslpp::float2(244, 346), 10, true);
-        CreateImage(m_scene, "Assets/Textures/UI/name_tag_b.png", hlslpp::float2(980, 96), hlslpp::float2(200, 146), 10);
-        CreateImage(m_scene, "Assets/Textures/UI/wax_seal.png", hlslpp::float2(1120, 590), hlslpp::float2(136, 136), 10);
-        auto vignette = CreateImage(m_scene, "Assets/Textures/UI/vignette.png", hlslpp::float2(0, 0), hlslpp::float2(1280, 720), 50);
-        m_scene.GetRegistry().GetComponent<SpriteComponent>(vignette).raycastTarget = false;
+        UI::Vignette(m_scene, 1);
 
-        // 墨紺の闇
-        GetEngineContext(m_scene).renderer->SetClearColor(0.05f, 0.04f, 0.08f, 1.0f);
+        // タイトルの紙（左上）
+        auto title = UI::Image(m_scene, UI::Images::kPanelTitle, hlslpp::float2(30, 18), 10);
+        UI::Label(m_scene, "夜更けのタロット", hlslpp::float2(62, 62), TextStyle::Heading, title, 12, 0.0f, 1.12f);
+        UI::Label(m_scene, "灯りの下で、札に問いかける", hlslpp::float2(90, 138), TextStyle::Whisper, title, 12, 0.0f, 0.5f);
+        UI::AddFloat(m_scene, title, 1, false, 2.0f);
+
+        CreateSpreadCharms();
+        CreateOtherSpreads();
+        CreateModeTags();
         Tsukino::Core::Log::Info("TitleScene: initialized");
     }
 
-    void TitleScene::CreateText(Tsukino::ECS::Scene& scene) {
-        const auto ink = Srgb(0.24f, 0.14f, 0.12f);
-        CreateUIText(scene, "夜更けのタロット", hlslpp::float2(92, 92), ink, entt::null, 12, hlslpp::float2(0, 0), 1.3f);
-        CreateUIText(scene, "どの札で占いますか", hlslpp::float2(118, 168), Srgb(0.36f, 0.24f, 0.18f), entt::null, 12, hlslpp::float2(0, 0), 0.62f);
-        CreateUIText(scene, "ひとつの月", hlslpp::float2(64, 612), ink, entt::null, 12, hlslpp::float2(230, 40), 0.62f);
-        CreateUIText(scene, "三つの星", hlslpp::float2(262, 610), ink, entt::null, 13, hlslpp::float2(268, 40), 0.62f);
-        CreateUIText(scene, "ケルトの十字", hlslpp::float2(500, 628), ink, entt::null, 12, hlslpp::float2(244, 40), 0.62f);
-        CreateUIText(scene, "現在", hlslpp::float2(990, 160), ink, entt::null, 12, hlslpp::float2(150, 60), 0.6f);
-        CreateUIText(scene, "札をクリックすると占いが始まります（いまはどれもスリーカード）", hlslpp::float2(560, 690),
-                     Srgb(0.80f, 0.70f, 0.55f), entt::null, 60, hlslpp::float2(0, 0), 0.5f);
+    void TitleScene::CreateTable() {
+        auto  camera = CreateTableSet(m_scene);
+        auto& rig    = m_scene.GetRegistry().GetComponent<CameraRigComponent>(camera);
+        FrameRegion(rig, hlslpp::float2(0.4f, 0.4f), hlslpp::float2(4.6f, 3.2f), 1.0f, 1.0f);
+
+        // 卓の上に、扇に広げた山札と表の札を数枚（UI の隙間から見える）
+        for(int i = 0; i < 5; ++i) {
+            const float t = static_cast<float>(i);
+            CreateTableCard(m_scene, i, false, hlslpp::float3(-0.45f + t * 0.19f, 0.002f * i, 1.25f + 0.03f * std::sin(t)), -0.45f + t * 0.16f, false);
+        }
+        CreateTableCard(m_scene, 17, false, hlslpp::float3(1.05f, 0.012f, 1.05f), 0.22f, true);    // 星
+    }
+
+    void TitleScene::CreateSpreadCharms() {
+        struct Charm {
+            const UI::ImageSpec& image;
+            hlslpp::float2       topLeft;
+            SpreadId             spread;
+            float                labelY;    // 名前を置く高さ（画像の上端から）
+        };
+        const Charm charms[] = {
+            {UI::Images::kCharmOracle, hlslpp::float2(48, 372), SpreadId::OneOracle, 252},
+            {UI::Images::kCharmThree, hlslpp::float2(246, 402), SpreadId::ThreeCard, 214},
+            {UI::Images::kCharmCeltic, hlslpp::float2(486, 356), SpreadId::CelticCross, 262},
+        };
+        int seed = 10;
+        for(const auto& c : charms) {
+            auto e = UI::Image(m_scene, c.image, c.topLeft, 12 + seed % 3, entt::null, true);
+            UI::Label(m_scene, GetSpread(c.spread).name, hlslpp::float2(c.image.width * 0.5f, c.labelY), TextStyle::Heading, e, 20, 0.0f, 0.5f,
+                      HorizontalAlign::Center);
+            UI::AddFloat(m_scene, e, seed++, true, 3.0f);
+            m_entries.push_back({e, [id = c.spread] { return OpenSpread(id); }});
+        }
+    }
+
+    void TitleScene::CreateOtherSpreads() {
+        UI::Label(m_scene, "ほかの占い", hlslpp::float2(776, 392), TextStyle::Title, entt::null, 16, 0.0f, 0.56f);
+        struct Slip {
+            const UI::ImageSpec& image;
+            hlslpp::float2       topLeft;
+            SpreadId             spread;
+        };
+        const Slip slips[] = {
+            {UI::Images::kSlipTwoChoice, hlslpp::float2(752, 438), SpreadId::TwoChoice},
+            {UI::Images::kSlipHexagram, hlslpp::float2(872, 462), SpreadId::Hexagram},
+            {UI::Images::kSlipHorseshoe, hlslpp::float2(988, 430), SpreadId::Horseshoe},
+            {UI::Images::kSlipHoroscope, hlslpp::float2(1084, 456), SpreadId::Horoscope},
+        };
+        int seed = 20;
+        for(const auto& s : slips) {
+            auto e = UI::Image(m_scene, s.image, s.topLeft, 12 + seed % 2, entt::null, true);
+            UI::Label(m_scene, GetSpread(s.spread).name, hlslpp::float2(s.image.width * 0.5f, s.image.height * 0.66f), TextStyle::Heading, e, 20,
+                      0.0f, 0.4f, HorizontalAlign::Center);
+            UI::AddFloat(m_scene, e, seed++, true, 2.4f);
+            m_entries.push_back({e, [id = s.spread] { return OpenSpread(id); }});
+        }
+    }
+
+    void TitleScene::CreateModeTags() {
+        struct Tag {
+            const char*    text;
+            hlslpp::float2 topLeft;
+            SceneFactory   open;
+        };
+        const Tag tags[] = {
+            {"今日の一枚", hlslpp::float2(676, 70),
+             [] {
+                 ReadingOptions options;
+                 options.daily = true;
+                 return std::unique_ptr<GameSceneBase>(std::make_unique<ReadingScene>(options));
+             }},
+            {"カード図鑑", hlslpp::float2(868, 36), [] { return std::unique_ptr<GameSceneBase>(std::make_unique<GalleryScene>()); }},
+            {"占いの記録", hlslpp::float2(1056, 84), [] { return std::unique_ptr<GameSceneBase>(std::make_unique<HistoryScene>()); }},
+        };
+        int i = 0;
+        for(const auto& t : tags) {
+            const auto& image = UI::NameTag(i);
+            auto        e     = UI::Image(m_scene, image, t.topLeft, 14, entt::null, true);
+            UI::TagLabel(m_scene, e, image, 1.0f, t.text, 0.5f, 20);
+            UI::AddFloat(m_scene, e, 30 + i, true, 3.5f);
+            m_entries.push_back({e, t.open});
+            ++i;
+        }
     }
 
     void TitleScene::OnUpdate(EngineAPI& api, float deltaTime) {
         m_scene.Update(deltaTime);
 
+        if(m_pending) {
+            m_pendingTime -= deltaTime;
+            if(m_pendingTime <= 0.0f) {
+                api.ChangeScene(m_pending());
+            }
+            return;
+        }
         auto& registry = m_scene.GetRegistry();
-        for(auto charm : m_charms) {
-            const auto& pointer = registry.GetComponent<PointerTargetComponent>(charm);
-            // 指している札だけ少し明るく
-            const float light                                  = pointer.hovered ? 1.0f : 0.82f;
-            registry.GetComponent<SpriteComponent>(charm).tintColor = hlslpp::float4(light, light, light, 1.0f);
-            if(pointer.clicked) {
-                api.ChangeScene(std::make_unique<ReadingScene>());
+        for(const auto& entry : m_entries) {
+            if(registry.GetComponent<PointerTargetComponent>(entry.entity).clicked) {
+                UITweenUtility::Punch(registry, entry.entity, 0.12f, 0.3f);
+                m_pending     = entry.open;
+                m_pendingTime = kOpenDelay;
                 return;
             }
         }

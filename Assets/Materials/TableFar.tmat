@@ -1,0 +1,7 @@
+# 卓の外側を塞ぐごく暗い板（卓の端や背景の色が見えないように）
+ShadingModel = PBR
+BaseColor    = 0.12, 0.08, 0.08, 1
+Metallic     = 0
+Roughness    = 1
+Specular     = 0.05
+AlbedoMap    = Assets/Textures/Table/velvet.jpg

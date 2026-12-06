@@ -21,10 +21,39 @@ namespace Tarot {
         bool  hovered   = false;    // カーソルが重なっているか
     };
 
-    //! 卓・カメラ・灯りを置きます。
+    //! 卓・カメラ（CameraRigComponent 付き）・灯りを置き、カードとカメラを動かすシステムを登録します。
+    //! AddDefaultSystems / AddDefaultUISystems の後に呼びます。
     //! @param  [in,out] scene シーン。
     //! @return カメラのエンティティ。
     Tsukino::ECS::Entity CreateTableSet(Tsukino::ECS::Scene& scene);
+
+    //! b で回してから a で回す合成（ハミルトン積 a * b）です。
+    hlslpp::quaternion Compose(const hlslpp::quaternion& a, const hlslpp::quaternion& b);
+
+    //! カードをカメラの手前に掲げたときの位置と向きを求めます（画面の左寄りに大きく見える）。
+    //! @param  [in,out] scene    シーン。
+    //! @param  [in]     camera   カメラ（CameraRigComponent 付き）。
+    //! @param  [in]     reversed 逆位置か。
+    //! @param  [out]    position 位置。
+    //! @param  [out]    rotation 向き。
+    void FocusPose(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity camera, bool reversed, hlslpp::float3& position, hlslpp::quaternion& rotation);
+
+    //! 卓の上の点を、UI の座標（1280×720）に写します。
+    //! @param  [in,out] scene  シーン。
+    //! @param  [in]     camera カメラ。
+    //! @param  [in]     world  卓の上の点。
+    //! @param  [out]    ui     UI の座標。
+    //! @return カメラの前にあれば true。
+    bool WorldToUI(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity camera, const hlslpp::float3& world, hlslpp::float2& ui);
+
+    //! 札の範囲（位置の一覧）にカメラを合わせます。
+    //! @param  [in,out] scene     シーン。
+    //! @param  [in]     camera    カメラ。
+    //! @param  [in]     minXZ     範囲の最小（x, z。札の中心）。
+    //! @param  [in]     maxXZ     範囲の最大（x, z。札の中心）。
+    //! @param  [in]     leftShare 範囲を置く画面の左側の割合。
+    void FrameCards(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity camera, const hlslpp::float2& minXZ, const hlslpp::float2& maxXZ,
+                    float leftShare = 0.64f);
 
     //! カードを 1 枚置きます（親 + 表の板 + 裏の板）。動きは CardMotionComponent の目標で与えます。
     //! @param  [in,out] scene     シーン。

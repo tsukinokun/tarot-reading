@@ -61,6 +61,10 @@ namespace Tarot {
         check("Assets/Textures/Cards/back.jpg");
         check("Assets/Music/gymnopedie1.flac");
         check("Assets/Music/gymnopedie2.flac");
+        check("Assets/Fonts/Mincho.dfont");
+        check("Assets/Fonts/MinchoBold.dfont");
+        check("Assets/Fonts/ShipporiMincho-Regular.ttf");
+        check("Assets/Fonts/ShipporiMincho-Bold.ttf");
         Tsukino::Core::Log::Info("check-assets: " + std::to_string(AllCards().size()) + " cards, missing " + std::to_string(missing));
         return missing == 0;
     }

@@ -391,6 +391,56 @@ def make_spread_charm(kind: str, seed: int) -> Image.Image:
     return rotate_rgba(drop_shadow(pad(img, 12)), tilt)
 
 
+def make_slip(kind: str, seed: int) -> Image.Image:
+    """「ほかの占い」の短冊。札より小さく、形と意匠を 1 枚ずつ変える。"""
+    rng = random.Random(seed)
+    if kind == "twochoice":  # 上が二股に切れた短冊
+        w, h, tilt = 146, 212, 3.2
+        pts = [(12, 14), (w * 0.46, 26), (w - 14, 12), (w - 12, h - 14), (14, h - 12)]
+    elif kind == "hexagram":  # 六角に近い古札
+        w, h, tilt = 152, 206, -2.4
+        pts = [(w / 2, 12), (w - 14, 46), (w - 13, h - 46), (w / 2 + 3, h - 12), (14, h - 44), (12, 48)]
+    elif kind == "horseshoe":  # 下が丸い縦長
+        w, h, tilt = 144, 216, 1.1
+        pts = [(14, 14), (w - 14, 16)] + [(w / 2 + (w / 2 - 14) * math.cos(a), h - 70 + 56 * math.sin(a))
+                                           for a in [i * math.pi / 8 for i in range(0, 9)]] + [(14, 16)]
+    else:  # horoscope: 角の欠けた正方に近い札
+        w, h, tilt = 156, 208, -3.6
+        pts = [(26, 12), (w - 14, 14), (w - 12, h - 26), (w - 30, h - 12), (12, h - 14), (13, 30)]
+    poly = wobbly_poly(pts, 1.8, rng)
+    img = parchment((w, h), poly, rng, tint=(208, 186, 148), stains=2, burn=20)
+    img = gold_frame(img, pts, 9, rng, double=False, ornaments=False)
+    cx, cy = w / 2 + rng.uniform(-2, 2), h * 0.4
+
+    def emblem(d, s):
+        if kind == "twochoice":
+            d.line(((cx * s, (cy + 40) * s), (cx * s, (cy + 4) * s)), fill=255, width=int(3 * s))
+            d.line(((cx * s, (cy + 4) * s), ((cx - 30) * s, (cy - 30) * s)), fill=255, width=int(3 * s))
+            d.line(((cx * s, (cy + 4) * s), ((cx + 30) * s, (cy - 30) * s)), fill=255, width=int(3 * s))
+            star(d, cx - 32, cy - 36, 7, 2.8, 5, 0.2, s)
+            star(d, cx + 32, cy - 36, 7, 2.8, 5, 0.5, s)
+        elif kind == "hexagram":
+            r = 34
+            for rot in (math.pi / 2, -math.pi / 2):
+                tri = [((cx + r * math.cos(rot + k * 2 * math.pi / 3)) * s, (cy - r * math.sin(rot + k * 2 * math.pi / 3)) * s) for k in range(3)]
+                d.line(tri + [tri[0]], fill=255, width=int(2.4 * s))
+        elif kind == "horseshoe":
+            for k in range(7):
+                a = math.pi * (0.1 + 0.8 * k / 6)
+                x, y = cx - 36 * math.cos(a), cy - 10 + 34 * math.sin(a)
+                d.ellipse(((x - 5) * s, (y - 5) * s, (x + 5) * s, (y + 5) * s), fill=255)
+        else:
+            d.ellipse(((cx - 34) * s, (cy - 34) * s, (cx + 34) * s, (cy + 34) * s), outline=255, width=int(2.4 * s))
+            for k in range(12):
+                a = k * math.pi / 6
+                d.line((((cx + 28 * math.cos(a)) * s, (cy + 28 * math.sin(a)) * s), ((cx + 40 * math.cos(a)) * s, (cy + 40 * math.sin(a)) * s)),
+                       fill=255, width=int(2 * s))
+            star(d, cx, cy, 9, 3.4, 8, 0.0, s)
+
+    img = apply_gold(img, worn(stroke_mask((w, h), emblem), rng, 0.08), rng)
+    return rotate_rgba(drop_shadow(pad(img, 10), offset=(2, 5), blur=5), tilt)
+
+
 def make_name_tag(seed: int) -> Image.Image:
     """紐で吊った小さな名札（ポジション名用）。紐は上にのびる。"""
     rng = random.Random(seed)
@@ -570,6 +620,10 @@ def main() -> int:
         "charm_oracle": make_spread_charm("oracle", 101),
         "charm_three": make_spread_charm("three", 202),
         "charm_celtic": make_spread_charm("celtic", 303),
+        "slip_twochoice": make_slip("twochoice", 404),
+        "slip_hexagram": make_slip("hexagram", 505),
+        "slip_horseshoe": make_slip("horseshoe", 606),
+        "slip_horoscope": make_slip("horoscope", 707),
         "name_tag_a": make_name_tag(5),
         "name_tag_b": make_name_tag(6),
         "name_tag_c": make_name_tag(9),

@@ -558,5 +558,19 @@
     "license": "Public domain",
     "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
     "date": "2001-07-23"
+  },
+  "Assets/Fonts/ShipporiMincho-Regular.ttf": {
+    "title": "Shippori Mincho (ShipporiMincho-Regular.ttf)",
+    "page": "https://github.com/google/fonts/tree/main/ofl/shipporimincho",
+    "license": "OFL-1.1",
+    "credit": "FONTDASU / Shippori Mincho Project Authors",
+    "date": ""
+  },
+  "Assets/Fonts/ShipporiMincho-Bold.ttf": {
+    "title": "Shippori Mincho (ShipporiMincho-Bold.ttf)",
+    "page": "https://github.com/google/fonts/tree/main/ofl/shipporimincho",
+    "license": "OFL-1.1",
+    "credit": "FONTDASU / Shippori Mincho Project Authors",
+    "date": ""
   }
 }
