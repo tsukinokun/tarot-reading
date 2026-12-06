@@ -4,6 +4,7 @@
 //----------------------------------------------------------------------------
 #include <Table/TableCard.hpp>
 
+#include <Effects/Effects.hpp>
 #include <Game/Tuning.hpp>
 #include <Motion/CardMotion.hpp>
 #include <Table/CameraRig.hpp>
@@ -76,6 +77,7 @@ namespace Tarot {
         }
         CreatePlane(scene, "Assets/Materials/TableFar.tmat", hlslpp::float3(0, -0.01f, 0), hlslpp::float3(400, 1, 400));
         GetEngineContext(scene).renderer->SetClearColor(0.004f, 0.003f, 0.006f, 1.0f);
+        Fx::SetupTable(scene, camera);
         return camera;
     }
 
@@ -118,6 +120,7 @@ namespace Tarot {
         const hlslpp::float3 size(kCardWidth, 1.0f, kCardHeight);
         auto face = CreatePlane(scene, FaceMaterialPath(AllCards()[cardIndex]), hlslpp::float3(0, kFaceGap, 0), size);
         auto back = CreatePlane(scene, kBackMaterialPath, hlslpp::float3(0, -kFaceGap, 0), size);
+        registry.GetComponent<TableCardComponent>(card).face = face;
         auto& bt  = registry.GetComponent<TransformComponent>(back);
         bt.rotation = hlslpp::quaternion::rotation_z(std::numbers::pi_v<float>);
         registry.GetComponent<TransformComponent>(face).parent = card;

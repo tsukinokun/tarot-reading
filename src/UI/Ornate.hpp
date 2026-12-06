@@ -10,6 +10,7 @@
 #include <hlsl++.h>
 
 #include <string>
+#include <vector>
 
 namespace Tarot::UI {
 
@@ -33,6 +34,8 @@ namespace Tarot::UI {
         inline constexpr ImageSpec kPanelTitle{"Assets/Textures/UI/panel_title.png", 554, 246};
         inline constexpr ImageSpec kPanelResult{"Assets/Textures/UI/panel_result.png", 460, 538};
         inline constexpr ImageSpec kPanelSmall{"Assets/Textures/UI/panel_small.png", 334, 190};
+        inline constexpr ImageSpec kPanelOptions{"Assets/Textures/UI/panel_options.png", 756, 580};
+        inline constexpr ImageSpec kChip{"Assets/Textures/UI/chip.png", 144, 66};
         inline constexpr ImageSpec kCharmOracle{"Assets/Textures/UI/charm_oracle.png", 230, 334};
         inline constexpr ImageSpec kCharmThree{"Assets/Textures/UI/charm_three.png", 268, 300};
         inline constexpr ImageSpec kCharmCeltic{"Assets/Textures/UI/charm_celtic.png", 244, 346};
@@ -45,7 +48,15 @@ namespace Tarot::UI {
         inline constexpr ImageSpec kSlipHexagram{"Assets/Textures/UI/slip_hexagram.png", 182, 234};
         inline constexpr ImageSpec kSlipHorseshoe{"Assets/Textures/UI/slip_horseshoe.png", 170, 240};
         inline constexpr ImageSpec kSlipHoroscope{"Assets/Textures/UI/slip_horoscope.png", 190, 240};
+        inline constexpr ImageSpec kDust{"Assets/Textures/UI/dust.png", 32, 32};
+        inline constexpr ImageSpec kGlint{"Assets/Textures/UI/glint.png", 272, 374};
+        inline constexpr ImageSpec kSmoke{"Assets/Textures/UI/smoke.png", 160, 220};
+        inline constexpr ImageSpec kSpark{"Assets/Textures/UI/spark.png", 64, 64};    // 粒子（四方に光の筋）
+        inline constexpr ImageSpec kEmber{"Assets/Textures/UI/ember.png", 64, 64};    // 粒子（やわらかい火の粉）
     }    // namespace Images
+
+    //! 事前生成した UI 画像と粒子の画像のパスをすべて返します（起動時の読み込みに使う）。
+    std::vector<const char*> AllImagePaths();
 
     //! 名札の 3 種類のうち、i 番目に使う物を返します（並べたときに同じ形が続かないように）。
     const ImageSpec& NameTag(int i);
@@ -97,6 +108,11 @@ namespace Tarot::UI {
     //! @return 文字のエンティティ。
     Tsukino::ECS::Entity TagLabel(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity tag, const ImageSpec& image, float scale, const std::string& text,
                                   float textScale, int sortOrder);
+
+    //! エンティティを子孫ごと消します（Scene::DestroyEntity は子を消さず、子は親を失って元の座標＝画面の左上などに残る）。
+    //! @param  [in,out] scene  シーン。
+    //! @param  [in]     entity 消すエンティティ。
+    void DestroyTree(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity entity);
 
     //! 全画面に暗がり（ビネット）を重ねます。クリックは通します。
     //! @param  [in,out] scene     シーン。

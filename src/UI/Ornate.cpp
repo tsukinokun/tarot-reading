@@ -5,9 +5,11 @@
 #include <UI/Ornate.hpp>
 
 #include <Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp>
 #include <Tsukino/EngineIntegration/Scene/SceneHelpers.hpp>
 
 #include <array>
+#include <vector>
 #include <cmath>
 
 namespace Tarot::UI {
@@ -55,34 +57,62 @@ namespace Tarot::UI {
         // 行頭に来てはいけない文字
         static const std::string kNoStart = "、。，．・：；？！ー）」』】〉》｝,.!?)";
 
-        std::string out, line;
-        float       width = 0.0f;
-        size_t      i     = 0;
-        while(i < text.size()) {
+        // 欧文は単語ごと、和文は 1 文字ごとに区切る
+        std::vector<std::string> tokens;
+        for(size_t i = 0; i < text.size();) {
             const unsigned char c   = static_cast<unsigned char>(text[i]);
             const size_t        len = c < 0x80 ? 1 : (c >> 5) == 0x6 ? 2 : (c >> 4) == 0xE ? 3 : 4;
-            const std::string   ch  = text.substr(i, len);
+            if(c < 0x80 && c != ' ' && c != '\n' && !tokens.empty() && !tokens.back().empty() &&
+               static_cast<unsigned char>(tokens.back().back()) < 0x80 && tokens.back().back() != ' ' && tokens.back().back() != '\n') {
+                tokens.back() += text[i];    // 欧文の単語を続ける
+            } else {
+                tokens.push_back(text.substr(i, len));
+            }
             i += len;
-            if(ch == "\n") {
+        }
+        auto width = [em](const std::string& t) {
+            if(static_cast<unsigned char>(t[0]) >= 0x80) {
+                return em;
+            }
+            return static_cast<float>(t.size()) * em * 0.5f;    // 欧文の平均の字幅はおよそ半角
+        };
+
+        std::string out, line;
+        float       lineWidth = 0.0f;
+        for(const auto& t : tokens) {
+            if(t == "\n") {
                 out += line + "\n";
                 line.clear();
-                width = 0.0f;
+                lineWidth = 0.0f;
                 continue;
             }
-            const float w = (len == 1 ? 0.55f : 1.0f) * em;
-            if(width + w > maxWidth && !line.empty() && kNoStart.find(ch) == std::string::npos) {
+            if(t == " " && line.empty()) {
+                continue;    // 行頭の空白は捨てる
+            }
+            const float w = width(t);
+            if(lineWidth + w > maxWidth && !line.empty() && t != " " && kNoStart.find(t) == std::string::npos) {
+                while(!line.empty() && line.back() == ' ') {
+                    line.pop_back();
+                }
                 out += line + "\n";
                 line.clear();
-                width = 0.0f;
+                lineWidth = 0.0f;
             }
-            line += ch;
-            width += w;
+            line += t;
+            lineWidth += w;
         }
         return out + line;
     }
 
     hlslpp::float4 Srgb(float r, float g, float b, float a) {
         return hlslpp::float4(std::pow(r, 2.2f), std::pow(g, 2.2f), std::pow(b, 2.2f), a);
+    }
+
+    std::vector<const char*> AllImagePaths() {
+        using namespace Images;
+        return {kPanelTitle.path, kPanelResult.path, kPanelSmall.path, kPanelOptions.path, kChip.path, kCharmOracle.path, kCharmThree.path, kCharmCeltic.path,
+                kNameTagA.path,   kNameTagB.path,    kNameTagC.path,   kWaxSeal.path,     kVignette.path,   kSlipTwoChoice.path,
+                kSlipHexagram.path, kSlipHorseshoe.path, kSlipHoroscope.path, kDust.path, kGlint.path, kSmoke.path, kSpark.path, kEmber.path};
     }
 
     const ImageSpec& NameTag(int i) {
@@ -115,14 +145,32 @@ namespace Tarot::UI {
 
     Tsukino::ECS::Entity TagLabel(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity tag, const ImageSpec& image, float scale, const std::string& text,
                                   float textScale, int sortOrder) {
-        // 名札の画像（gen_ui.py の make_name_tag）は上 4 割弱が紐、右 2 割が尖った端と穴。紙の部分の中央に置く
+        // 名札の画像（gen_ui.py の make_name_tag）は上 4 割弱が紐、右 2 割が尖った端と穴。
+        // 金の枠の内側（左 1 割強〜穴の手前）の中央に置き、枠や穴にかからない幅に収める
         const float w = image.width * scale;
         const float h = image.height * scale;
-        auto        e = Label(scene, text, hlslpp::float2(w * 0.42f, h * 0.67f), TextStyle::Heading, tag, sortOrder, 0.0f, textScale, HorizontalAlign::Center);
+        auto        e = Label(scene, text, hlslpp::float2(w * 0.44f, h * 0.67f), TextStyle::Heading, tag, sortOrder, 0.0f, textScale, HorizontalAlign::Center);
         auto&       font  = scene.GetRegistry().GetComponent<FontComponent>(e);
         font.verticalAlign = VerticalAlign::Middle;
-        font.maxWidth      = w * 0.58f;    // 長い名前は縮めて収める
+        font.maxWidth      = w * 0.5f;    // 長い名前は縮めて収める
         return e;
+    }
+
+    void DestroyTree(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity entity) {
+        if(entity == entt::null) {
+            return;
+        }
+        auto&                             registry = scene.GetRegistry();
+        std::vector<Tsukino::ECS::Entity> children;
+        for(auto e : registry.View<TransformComponent>()) {
+            if(static_cast<Tsukino::ECS::Entity>(registry.GetComponent<TransformComponent>(e).parent) == entity) {
+                children.push_back(e);
+            }
+        }
+        for(auto child : children) {
+            DestroyTree(scene, child);
+        }
+        scene.DestroyEntity(entity);
     }
 
     void Vignette(Tsukino::ECS::Scene& scene, int sortOrder) {

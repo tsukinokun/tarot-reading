@@ -3,6 +3,9 @@
 //! @brief  札を配ってめくり、意味を読む画面の実装
 //! @note   左クリック: 伏せた札をめくる／表の札を手に取る（もう一度で戻す）。右クリック: 戻す。Esc: タイトルへ
 //----------------------------------------------------------------------------
+#include <Effects/Effects.hpp>
+#include <Game/Music.hpp>
+#include <Game/Localization.hpp>
 #include <Scenes/ReadingScene.hpp>
 
 #include <Game/Tuning.hpp>
@@ -37,19 +40,10 @@ namespace Tarot {
     namespace {
         constexpr size_t kNone         = static_cast<size_t>(-1);
 
-        constexpr const char* kFooter = "左クリック　めくる・手に取る\n右クリック　手元から戻す　　Esc　タイトルへ";
 
         //! 日付の文字列から乱数の種を作ります（同じ日なら同じ種）。
         std::uint32_t DailySeed(const std::string& today) {
             return static_cast<std::uint32_t>(std::hash<std::string>{}("tarot-daily-" + today));
-        }
-
-        //! 2026-12-06 → 12月6日
-        std::string MonthDay(const std::string& date) {
-            if(date.size() < 10) {
-                return date;
-            }
-            return std::to_string(std::stoi(date.substr(5, 2))) + "月" + std::to_string(std::stoi(date.substr(8, 2))) + "日";
         }
 
         bool PointerHovered(Tsukino::ECS::Registry& registry, Tsukino::ECS::Entity e) {
@@ -84,7 +78,9 @@ namespace Tarot {
         AddDefaultSystems(m_scene);
         AddDefaultUISystems(m_scene);
         UI::AddUIMotionSystems(m_scene);
+        Fx::SetupUI(m_scene);
         m_camera = CreateTableSet(m_scene);
+        PlayMusic(GetEngineContext(m_scene), MusicMood::Reading);
         AddUICamera(m_scene, hlslpp::float2(1280, 720));
         UI::Vignette(m_scene, 1);
 
@@ -101,29 +97,30 @@ namespace Tarot {
         FrameCards(m_scene, m_camera, lo, hi, Tuning().frameLeftShare);
 
         // 結果の紙
-        std::string kicker = spread.name;
+        std::string kicker = SpreadName(m_options.spread);
         if(m_options.daily) {
-            kicker = "今日の一枚　" + MonthDay(TodayText());
+            kicker = Text("reading.kicker.daily", {{"date", MonthDayText(TodayText())}});
         } else if(m_options.replay) {
-            kicker = "記録　" + m_options.replayEntry.time + "　" + spread.name;
+            kicker = Text("reading.kicker.replay", {{"time", m_options.replayEntry.time}, {"spread", SpreadName(m_options.spread)}});
         }
-        m_panel.Create(m_scene, kicker, kFooter);
+        m_panel.Create(m_scene, kicker, Text("reading.footer"));
         if(m_options.replay) {
-            m_panel.ShowIntro(m_scene, spread.tagline, "あの日に引いた札です。札を押すと、手に取って意味を読み返せます。");
+            m_panel.ShowIntro(m_scene, SpreadTagline(m_options.spread), Text("reading.replay.body"));
         } else if(m_options.daily) {
-            m_panel.ShowIntro(m_scene, "今日のあなたへの一枚", "一日にひとつだけの札です。そっと触れて、めくってください。");
+            m_panel.ShowIntro(m_scene, Text("reading.daily.heading"), Text("reading.daily.body"));
         } else {
-            m_panel.ShowIntro(m_scene, spread.tagline,
-                              "札に触れて、好きな順にめくってください。めくった札を押すと、手に取って大きく見られます。");
+            m_panel.ShowIntro(m_scene, SpreadTagline(m_options.spread), Text("reading.intro"));
         }
 
         // 画面下の操作
         m_back = UI::Image(m_scene, UI::NameTag(1), hlslpp::float2(846, 600), 24, entt::null, true, 0.78f);
-        UI::TagLabel(m_scene, m_back, UI::NameTag(1), 0.78f, "札を選び直す", 0.42f, 34);
+        UI::TagLabel(m_scene, m_back, UI::NameTag(1), 0.78f, Text("reading.back"), 0.42f, 34);
         UI::AddFloat(m_scene, m_back, 7, true, 2.0f);
 
         Deal();
+        m_revealAt.assign(m_slots.size(), -1.0f);
         CreateTags();
+        Fx::AddGlint(m_scene, m_panel.Root(), 5);
         Tsukino::Core::Log::Info(std::string("ReadingScene: ") + spread.key + (m_options.daily ? " (daily)" : "") + (m_options.replay ? " (replay)" : ""));
     }
 
@@ -136,7 +133,10 @@ namespace Tarot {
         const auto&          spread   = GetSpread(m_options.spread);
 
         for(size_t i = 0; i < m_slots.size(); ++i) {
-            const DrawnCard drawn  = m_options.replay ? m_options.replayEntry.cards[i] : m_deck.Draw();
+            DrawnCard drawn = m_options.replay ? m_options.replayEntry.cards[i] : m_deck.Draw();
+            while(m_options.forceMajor && !m_options.replay && AllCards()[drawn.index].arcana != Arcana::Major) {
+                drawn = m_deck.Draw();    // 撮影用: 大アルカナが出るまで引き直す
+            }
             const bool      faceUp = m_options.replay;
             const auto&     p      = spread.positions[i];
             auto  card   = CreateTableCard(m_scene, drawn.index, drawn.reversed, hand + hlslpp::float3(0.0f, 0.01f * i, 0.0f), p.yaw + 0.4f, false);
@@ -149,7 +149,7 @@ namespace Tarot {
             const auto& t = Tuning();
             StartFlight(motion, t.dealStart + t.dealInterval * i, t.deal.seconds, t.deal.arc, t.deal.punch);
             m_slots[i].card = card;
-            Tsukino::Core::Log::Info(std::string("deal: ") + p.name + " = " + AllCards()[drawn.index].id + (drawn.reversed ? " (reversed)" : ""));
+            Tsukino::Core::Log::Info(std::string("deal: ") + spread.key + "[" + std::to_string(i) + "] = " + AllCards()[drawn.index].id + (drawn.reversed ? " (reversed)" : ""));
         }
         m_finished = m_options.replay;
     }
@@ -168,17 +168,38 @@ namespace Tarot {
             return {p.x - hw, p.z - hh, p.x + hw, p.z + hh};
         }
 
-        //! 名札を吊るす縁の点（卓の上）と、そこから見た名札の四角。side: 0 上, 1 左, 2 右, 3 下。
-        //! tw / th は名札の卓の上での幅・奥行き。名札の UI の位置の決め方（UpdateTags）と揃える。
-        Rect TagRect(const Rect& card, int side, float tw, float th) {
+        //! 名札を吊るす縁の点（卓の上）と、名札の左上からその点までのずれ（UI）。side: 0 上, 1 左, 2 右, 3 下。
+        void TagAnchor(const Rect& card, int side, float w, float h, hlslpp::float3& edge, hlslpp::float2& offset) {
             const float cx = (card.x0 + card.x1) * 0.5f;
             const float cz = (card.z0 + card.z1) * 0.5f;
             switch(side) {
-                case 0: return {cx - tw * 0.5f, card.z1 + 0.02f, cx + tw * 0.5f, card.z1 + 0.02f + th * 0.92f};
-                case 1: return {card.x0 - 0.03f - tw, cz - th * 0.38f, card.x0 - 0.03f, cz + th * 0.62f};
-                case 2: return {card.x1 + 0.03f, cz - th * 0.38f, card.x1 + 0.03f + tw, cz + th * 0.62f};
-                default: return {cx - tw * 0.5f, card.z0 - 0.02f - th * 0.7f, cx + tw * 0.5f, card.z0 - 0.02f + th * 0.3f};
+                case 0: edge = hlslpp::float3(cx, 0.0f, card.z1 + 0.02f), offset = hlslpp::float2(w * 0.5f, h * 0.92f); break;
+                case 1: edge = hlslpp::float3(card.x0 - 0.03f, 0.0f, cz), offset = hlslpp::float2(w, h * 0.62f); break;
+                case 2: edge = hlslpp::float3(card.x1 + 0.03f, 0.0f, cz), offset = hlslpp::float2(0.0f, h * 0.62f); break;
+                default: edge = hlslpp::float3(cx, 0.0f, card.z0 - 0.02f), offset = hlslpp::float2(w * 0.5f, h * 0.3f); break;
             }
+        }
+
+        //! 画面（UI の座標）の四角です。
+        struct Box {
+            float x0, y0, x1, y1;
+            float Overlap(const Box& o) const {
+                const float w = std::min(x1, o.x1) - std::max(x0, o.x0);
+                const float h = std::min(y1, o.y1) - std::max(y0, o.y0);
+                return (w > 0.0f && h > 0.0f) ? w * h : 0.0f;
+            }
+        };
+
+        //! カメラが目標の位置に着いたときの、卓の上の点の UI の座標（名札の置き場所を、カメラが寄り切る前に決めるため）。
+        hlslpp::float2 ProjectAtRest(const CameraRigComponent& rig, const hlslpp::float3& p) {
+            constexpr float      kTanY   = 0.41421356f;
+            constexpr float      kTanX   = kTanY * 16.0f / 9.0f;
+            const hlslpp::float3 eye     = RigEye(rig.targetFocus, rig.targetDistance, rig.pitch);
+            const hlslpp::float3 forward = hlslpp::float3(0.0f, -std::sin(rig.pitch), std::cos(rig.pitch));
+            const hlslpp::float3 up      = hlslpp::float3(0.0f, std::cos(rig.pitch), std::sin(rig.pitch));
+            const hlslpp::float3 d       = p - eye;
+            const float          depth   = std::max(float(hlslpp::dot(d, forward)), 0.01f);
+            return hlslpp::float2(640.0f + float(d.x) / (depth * kTanX) * 640.0f, 360.0f - float(hlslpp::dot(d, up)) / (depth * kTanY) * 360.0f);
         }
     }    // namespace
 
@@ -192,53 +213,67 @@ namespace Tarot {
         const float scale  = std::clamp(t.tagScaleBase / rig.targetDistance, t.tagScaleMin, t.tagScaleMax);
         const auto& spread = GetSpread(m_options.spread);
 
-        // UI の 1px が卓の上で何 m か（注視点の距離で近似。奥行きは斜めに見るぶん伸ばす）
-        const float wpp      = 2.0f * 0.41421356f * rig.targetDistance / 720.0f;
-        // 卓の上の z での画面の左端・結果の紙の手前の x（手前ほどカメラに近く、写る幅が狭い）
-        auto onScreen = [&](const Rect& r) {
-            const float z        = (r.z0 + r.z1) * 0.5f;
-            const float depth    = rig.targetDistance + (z - float(rig.targetFocus.z)) * std::cos(rig.pitch);
-            const float visibleW = 2.0f * 0.41421356f * (16.0f / 9.0f) * depth;
-            const float left     = float(rig.targetFocus.x) - visibleW * 0.5f;
-            return r.x0 >= left + 0.08f && r.x1 <= left + visibleW * 0.62f;
-        };
-
-        std::vector<Rect> cards, placed;
+        //-------------------------------------------------------------
+        // 名札の置き場所は、カメラが寄り切ったときの画面の上で決める。
+        // 札の画面の四角・置いた名札・画面の端・結果の紙とぶつからない縁を、上・左・右・下の順に探す。
+        // どこもぶつかるときは、重なりがいちばん小さい縁にする
+        //-------------------------------------------------------------
+        std::vector<Rect> cards;
+        std::vector<Box>  cardBoxes, placed;
         for(const auto& p : spread.positions) {
-            cards.push_back(CardRect(p));
+            const Rect r = CardRect(p);
+            cards.push_back(r);
+            Box b{1e9f, 1e9f, -1e9f, -1e9f};
+            for(const auto& corner : {hlslpp::float3(r.x0, 0, r.z0), hlslpp::float3(r.x1, 0, r.z0), hlslpp::float3(r.x0, 0, r.z1), hlslpp::float3(r.x1, 0, r.z1)}) {
+                const hlslpp::float2 ui = ProjectAtRest(rig, corner);
+                b                       = {std::min(b.x0, float(ui.x)), std::min(b.y0, float(ui.y)), std::max(b.x1, float(ui.x)), std::max(b.y1, float(ui.y))};
+            }
+            cardBoxes.push_back(b);
         }
+        const Box screen{8.0f, 8.0f, 812.0f, 712.0f};    // 右は結果の紙の手前まで
+        auto      tagBox = [&](size_t i, int side, float w, float h) {
+            hlslpp::float3 edge;
+            hlslpp::float2 offset;
+            TagAnchor(cards[i], side, w, h, edge, offset);
+            const hlslpp::float2 tl = ProjectAtRest(rig, edge) - offset;
+            // 紐を除いた紙の部分（make_name_tag の紙は上 4 割より下）に、少し余白を足す
+            return Box{float(tl.x) + w * 0.06f - 4.0f, float(tl.y) + h * 0.42f - 4.0f, float(tl.x) + w * 0.94f + 4.0f, float(tl.y) + h * 0.95f + 4.0f};
+        };
         for(size_t i = 0; i < m_slots.size(); ++i) {
             const auto& image = UI::NameTag(static_cast<int>(i));
             auto        tag   = UI::Image(m_scene, image, hlslpp::float2(-500, -500), 10, entt::null, false, scale);
-            UI::TagLabel(m_scene, tag, image, scale, spread.positions[i].name, 0.7f * scale, 12);
+            UI::TagLabel(m_scene, tag, image, scale, PositionName(m_options.spread, i), 0.7f * scale, 12);
             UI::AddFloat(m_scene, tag, 40 + static_cast<int>(i), false, 1.6f);
             UITweenUtility::FadeIn(m_scene.GetRegistry(), tag, t.dealStart + t.dealInterval * i + t.deal.seconds, 0.4f);
             m_slots[i].tag       = tag;
             m_slots[i].tagWidth  = image.width * scale;
             m_slots[i].tagHeight = image.height * scale;
 
-            // 上・左・右・下の順に、ほかの札・置いた名札・画面の端とぶつからない所を探す（横向きの札は右から）
-            const float tw         = m_slots[i].tagWidth * wpp;
-            const float th         = m_slots[i].tagHeight * wpp / std::sin(rig.pitch);
-            const int   order[2][4] = {{0, 1, 2, 3}, {2, 3, 0, 1}};
-            const int*  sides      = order[spread.positions[i].crossed ? 1 : 0];
-            int         chosen     = sides[0];
+            // 上・左・右・下の順に、ぶつからない縁を探す（横向きの札は右から）
+            const int  order[2][4] = {{0, 1, 2, 3}, {2, 3, 0, 1}};
+            const int* sides       = order[spread.positions[i].crossed ? 1 : 0];
+            int        chosen      = sides[0];
+            float      best        = 1e30f;
             for(int k = 0; k < 4; ++k) {
-                const Rect r  = TagRect(cards[i], sides[k], tw, th);
-                bool       ok = onScreen(r);
-                for(size_t j = 0; ok && j < cards.size(); ++j) {
-                    ok = j == i || !r.Overlaps(cards[j]);
+                const Box b       = tagBox(i, sides[k], m_slots[i].tagWidth, m_slots[i].tagHeight);
+                const float area  = (b.x1 - b.x0) * (b.y1 - b.y0);
+                float       score = (area - b.Overlap(screen)) * 4.0f;    // 画面の外・結果の紙にかかる分は重く数える
+                for(size_t j = 0; j < cardBoxes.size(); ++j) {
+                    score += j == i ? 0.0f : b.Overlap(cardBoxes[j]);
                 }
-                for(size_t j = 0; ok && j < placed.size(); ++j) {
-                    ok = !r.Overlaps(placed[j]);
+                for(const auto& p : placed) {
+                    score += b.Overlap(p) * 2.0f;
                 }
-                if(ok) {
+                if(score < best - 0.5f) {
+                    best   = score;
                     chosen = sides[k];
-                    break;
+                }
+                if(best <= 0.5f) {
+                    break;    // どこにもかからない
                 }
             }
             m_slots[i].tagSide = chosen;
-            placed.push_back(TagRect(cards[i], chosen, tw, th));
+            placed.push_back(tagBox(i, chosen, m_slots[i].tagWidth, m_slots[i].tagHeight));
         }
         UpdateTags();
     }
@@ -250,20 +285,10 @@ namespace Tarot {
             if(slot.tag == entt::null) {
                 continue;
             }
-            // 選んだ縁の点を画面へ写し、名札をその縁に沿わせる（TagRect と同じ置き方）
-            const Rect     card = CardRect(spread.positions[i]);
-            const float    cx   = (card.x0 + card.x1) * 0.5f;
-            const float    cz   = (card.z0 + card.z1) * 0.5f;
-            const float    w    = slot.tagWidth;
-            const float    h    = slot.tagHeight;
+            // 選んだ縁の点を画面へ写し、名札をその縁に沿わせる（CreateTags で選んだときと同じ置き方）
             hlslpp::float3 edge;
             hlslpp::float2 offset;
-            switch(slot.tagSide) {
-                case 0: edge = hlslpp::float3(cx, 0.0f, card.z1 + 0.02f), offset = hlslpp::float2(w * 0.5f, h * 0.92f); break;
-                case 1: edge = hlslpp::float3(card.x0 - 0.03f, 0.0f, cz), offset = hlslpp::float2(w, h * 0.62f); break;
-                case 2: edge = hlslpp::float3(card.x1 + 0.03f, 0.0f, cz), offset = hlslpp::float2(0.0f, h * 0.62f); break;
-                default: edge = hlslpp::float3(cx, 0.0f, card.z0 - 0.02f), offset = hlslpp::float2(w * 0.5f, h * 0.3f); break;
-            }
+            TagAnchor(CardRect(spread.positions[i]), slot.tagSide, slot.tagWidth, slot.tagHeight, edge, offset);
             hlslpp::float2 ui;
             if(WorldToUI(m_scene, m_camera, edge, ui)) {
                 UI::SetFloatBase(m_scene, slot.tag, ui - offset);
@@ -298,8 +323,8 @@ namespace Tarot {
     void ReadingScene::ShowSlot(size_t slot) {
         auto&       registry = m_scene.GetRegistry();
         const auto& state    = registry.GetComponent<TableCardComponent>(m_slots[slot].card);
-        const auto& position = GetSpread(m_options.spread).positions[slot];
-        m_panel.ShowCard(m_scene, m_slots.size() > 1 ? position.name : std::string("いまのあなたへ"), position.hint, state.cardIndex, state.reversed);
+        m_panel.ShowCard(m_scene, m_slots.size() > 1 ? PositionName(m_options.spread, slot) : Text("reading.single"), PositionHint(m_options.spread, slot),
+                         state.cardIndex, state.reversed);
     }
 
     void ReadingScene::Flip(size_t slot) {
@@ -311,6 +336,7 @@ namespace Tarot {
         motion.targetRotation = CardRotation(state.yaw, state.reversed, true);
         StartFlight(motion, 0.0f, Tuning().flip.seconds, Tuning().flip.arc, Tuning().flip.punch);
         ShowSlot(slot);
+        m_revealAt[slot] = m_time + Tuning().flip.seconds * 0.82f;    // 返り切る瞬間に光らせる
 
         bool all = true;
         for(const auto& s : m_slots) {
@@ -366,7 +392,7 @@ namespace Tarot {
         // 「もう一度」の封蝋（記録の見返しでは出さない）
         if(!m_options.replay) {
             m_again = UI::Image(m_scene, UI::Images::kWaxSeal, hlslpp::float2(1134, 586), 26, entt::null, true, 0.92f);
-            UI::Label(m_scene, "もう一度", hlslpp::float2(62, 50), UI::TextStyle::Seal, m_again, 36, 0.0f, 0.0f, HorizontalAlign::Center);
+            UI::Label(m_scene, Text("reading.again"), hlslpp::float2(62, 50), UI::TextStyle::Seal, m_again, 36, 0.0f, 0.0f, HorizontalAlign::Center);
             UI::AddFloat(m_scene, m_again, 9, true, 2.5f);
             UITweenUtility::FadeIn(m_scene.GetRegistry(), m_again, 0.6f, 0.4f);
             UITweenUtility::Punch(m_scene.GetRegistry(), m_again, 0.2f, 0.5f);
@@ -405,7 +431,9 @@ namespace Tarot {
         const auto picked = overUI ? entt::null : PickTableCard(m_scene, m_camera);
         UpdateHover(picked);
 
-        if(input.IsKeyPressed(KeyCode::LButton) && !overUI) {
+        // 左右どちらのクリックでも同じ：手に取っていれば戻す。卓の札なら、伏せた札はめくり、表の札は手に取る
+        const bool clicked = input.IsKeyPressed(KeyCode::LButton) || input.IsKeyPressed(KeyCode::RButton);
+        if(clicked && !overUI) {
             const size_t slot = SlotOf(picked);
             if(m_focused != kNone) {
                 Unfocus();
@@ -416,9 +444,6 @@ namespace Tarot {
                     Flip(slot);
                 }
             }
-        }
-        if(input.IsKeyPressed(KeyCode::RButton)) {
-            Unfocus();
         }
 
         // 撮影用: 配り終えたら 1 枚ずつめくり、最後に 1 枚目を手に取る
@@ -435,9 +460,21 @@ namespace Tarot {
             Focus(0);
         }
 
+        // 札が返り切った瞬間の光（大アルカナは強い演出）
+        for(size_t i = 0; i < m_revealAt.size(); ++i) {
+            if(m_revealAt[i] >= 0.0f && m_time >= m_revealAt[i]) {
+                m_revealAt[i]     = -1.0f;
+                const auto& state = registry.GetComponent<TableCardComponent>(m_slots[i].card);
+                Fx::CardRevealed(m_scene, m_slots[i].card, m_slots[i].position, AllCards()[state.cardIndex].arcana == Arcana::Major, m_camera);
+            }
+        }
+
         m_scene.Update(deltaTime);
         UpdateTags();
 
+        if(PointerClicked(registry, m_again) || PointerClicked(registry, m_back)) {
+            Fx::UIBurst(m_scene, Fx::MouseUI(m_scene));
+        }
         if(PointerClicked(registry, m_again)) {
             api.ChangeScene(std::make_unique<ReadingScene>(m_options));
             return;

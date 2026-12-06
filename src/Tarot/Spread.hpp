@@ -19,10 +19,8 @@ namespace Tarot {
         Count,
     };
 
-    //! スプレッドの中の 1 か所です。
+    //! スプレッドの中の 1 か所（置き場所）です。
     struct SpreadPosition {
-        const char* name;       // ポジション名（名札に書く）
-        const char* hint;       // 何を読む場所か（結果パネルに添える）
         float       x;          // 卓の上の位置（m。+x 右、+z 奥）
         float       z;
         float       yaw;        // 向き（ラジアン）。わずかにずらして手で置いたように見せる
@@ -33,13 +31,17 @@ namespace Tarot {
     struct SpreadInfo {
         SpreadId                    id;
         const char*                 key;        // 起動引数・記録に使う名前（three など）
-        const char*                 name;       // 日本語名
-        const char*                 tagline;    // ひとこと
         std::vector<SpreadPosition> positions;  // 置く順
     };
 
     //! スプレッドを返します。
     const SpreadInfo& GetSpread(SpreadId id);
+
+    //! スプレッドの名前・ひとこと、ポジション名・補足を今の言語で返します（spread.<key>.* のキー）。
+    std::string SpreadName(SpreadId id);
+    std::string SpreadTagline(SpreadId id);
+    std::string PositionName(SpreadId id, size_t index);
+    std::string PositionHint(SpreadId id, size_t index);
 
     //! key からスプレッドを探します。
     //! @param  [in]  key キー（one, three, twochoice, hexagram, horseshoe, celtic, horoscope）。

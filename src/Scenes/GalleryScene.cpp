@@ -3,6 +3,9 @@
 //! @brief  カード図鑑の実装
 //! @note   78 枚を最初に作り、選んだ組の札だけを卓へ飛ばして並べる（ほかは卓の下の手元に待たせる）
 //----------------------------------------------------------------------------
+#include <Effects/Effects.hpp>
+#include <Game/Music.hpp>
+#include <Game/Localization.hpp>
 #include <Scenes/GalleryScene.hpp>
 
 #include <Motion/CardMotion.hpp>
@@ -34,9 +37,6 @@ namespace Tarot {
         constexpr float kSpacingX = 0.8f;     // 札の横の間隔（m）
         constexpr float kSpacingZ = 1.28f;    // 札の縦の間隔（m）
 
-        const char* const kTabNames[] = {"大アルカナ", "ワンド", "カップ", "ソード", "ペンタクル"};
-
-        constexpr const char* kFooter = "左クリック　手に取る・戻す\n右クリック　逆さにする　　Esc　タイトルへ";
 
         bool Hovered(Tsukino::ECS::Registry& registry, Tsukino::ECS::Entity e) {
             const auto* p = e == entt::null ? nullptr : registry.try_get<PointerTargetComponent>(e);
@@ -53,7 +53,9 @@ namespace Tarot {
         AddDefaultSystems(m_scene);
         AddDefaultUISystems(m_scene);
         UI::AddUIMotionSystems(m_scene);
+        Fx::SetupUI(m_scene);
         m_camera = CreateTableSet(m_scene);
+        PlayMusic(GetEngineContext(m_scene), MusicMood::Quiet);
         AddUICamera(m_scene, hlslpp::float2(1280, 720));
         UI::Vignette(m_scene, 1);
 
@@ -69,13 +71,14 @@ namespace Tarot {
             const float scale = 0.74f;
             m_tabs[i]         = UI::Image(m_scene, image, hlslpp::float2(18.0f + i * 146.0f, -18.0f + 9.0f * std::sin(i * 2.1f)), 14, entt::null,
                                           true, scale);
-            UI::TagLabel(m_scene, m_tabs[i], image, scale, kTabNames[i], 0.4f, 20);
+            UI::TagLabel(m_scene, m_tabs[i], image, scale, Text("gallery.tab." + std::to_string(i)), 0.4f, 20);
             UI::AddFloat(m_scene, m_tabs[i], 60 + i, true, 2.5f);
         }
 
-        m_panel.Create(m_scene, "カード図鑑", kFooter);
+        m_panel.Create(m_scene, Text("gallery.title"), Text("gallery.footer"));
+        Fx::AddGlint(m_scene, m_panel.Root(), 11);
         m_back = UI::Image(m_scene, UI::NameTag(1), hlslpp::float2(846, 600), 24, entt::null, true, 0.78f);
-        UI::TagLabel(m_scene, m_back, UI::NameTag(1), 0.78f, "タイトルへ", 0.42f, 34);
+        UI::TagLabel(m_scene, m_back, UI::NameTag(1), 0.78f, Text("common.toTitle"), 0.42f, 34);
         UI::AddFloat(m_scene, m_back, 7, true, 2.0f);
 
         (void)cards;
@@ -115,7 +118,8 @@ namespace Tarot {
         const int columns = arcana == Arcana::Major ? 6 : 7;
         const int rows    = (static_cast<int>(indices.size()) + columns - 1) / columns;
         const hlslpp::float2 lo(-(columns - 1) * kSpacingX * 0.5f, -(rows - 1) * kSpacingZ * 0.5f);
-        FrameCards(m_scene, m_camera, lo, -lo, 0.6f);
+        // 手前の列ほど透視で大きく広がって見え、画面の左にはみ出すので、少し広めの範囲として合わせる
+        FrameCards(m_scene, m_camera, lo * 1.18f, -lo * 1.18f, 0.6f);
 
         const hlslpp::float3 hand = HandPosition();
         for(size_t n = 0; n < indices.size(); ++n) {
@@ -140,7 +144,7 @@ namespace Tarot {
             auto& f = registry.GetComponent<UI::UIFloatComponent>(m_tabs[t]);
             f.dim   = (t == static_cast<int>(arcana)) ? 1.0f : 0.72f;
         }
-        m_panel.ShowIntro(m_scene, kTabNames[static_cast<int>(arcana)], "札を押すと、手に取って意味を読めます。手に取った札は右クリックで逆さにできます。");
+        m_panel.ShowIntro(m_scene, Text("gallery.tab." + std::to_string(static_cast<int>(arcana))), Text("gallery.intro"));
     }
 
     void GalleryScene::Focus(int card) {
@@ -159,7 +163,7 @@ namespace Tarot {
         m_panel.ShowCard(m_scene, "", "", card, state.reversed);
 
         m_turn = UI::Image(m_scene, UI::Images::kWaxSeal, hlslpp::float2(1134, 586), 26, entt::null, true, 0.92f);
-        UI::Label(m_scene, "逆さに", hlslpp::float2(62, 50), TextStyle::Seal, m_turn, 36, 0.0f, 0.0f, HorizontalAlign::Center);
+        UI::Label(m_scene, Text("gallery.turn"), hlslpp::float2(62, 50), TextStyle::Seal, m_turn, 36, 0.0f, 0.0f, HorizontalAlign::Center);
         UI::AddFloat(m_scene, m_turn, 9, true, 2.5f);
         UITweenUtility::FadeIn(registry, m_turn, 0.1f, 0.3f);
     }
@@ -177,7 +181,7 @@ namespace Tarot {
         StartFlight(motion, 0.0f, 0.45f, 0.22f, 0.04f);
         m_focused = -1;
         if(m_turn != entt::null) {
-            m_scene.DestroyEntity(m_turn);
+            UI::DestroyTree(m_scene, m_turn);    // 子の「逆さに」の文字ごと消す
             m_turn = entt::null;
         }
     }
@@ -233,7 +237,11 @@ namespace Tarot {
                 }
             }
         }
+        // 右クリック：手に取っていれば逆さにする。並んでいる札なら、逆さのまま手に取る
         if(input.IsKeyPressed(KeyCode::RButton)) {
+            if(m_focused < 0 && picked != entt::null && !registry.GetComponent<CardMotionComponent>(picked).flying) {
+                Focus(registry.GetComponent<TableCardComponent>(picked).cardIndex);
+            }
             ToggleReversed();
         }
         if(m_autoFocus && m_time >= 2.6f && m_time - deltaTime < 2.6f) {

@@ -1,0 +1,550 @@
+{
+    "cards": {
+        "major00": {
+            "name": "The Fool",
+            "uprightKeywords": "Beginnings · Freedom · Innocence",
+            "uprightMessage": "A step taken with empty hands opens an unexpected road.",
+            "reversedKeywords": "Recklessness · Carelessness · Drifting",
+            "reversedMessage": "Momentum alone may trip you. Pause for a moment."
+        },
+        "major01": {
+            "name": "The Magician",
+            "uprightKeywords": "Creation · Will · Talent",
+            "uprightMessage": "Every tool you need is already in your hands. Begin now.",
+            "reversedKeywords": "Spinning wheels · Deceit · Self-doubt",
+            "reversedMessage": "Your power may be misused. Let words and deeds agree."
+        },
+        "major02": {
+            "name": "The High Priestess",
+            "uprightKeywords": "Intuition · Stillness · Hidden wisdom",
+            "uprightMessage": "The answer lies not outside, but deep in a quiet heart.",
+            "reversedKeywords": "Nervousness · Closing off · Assumptions",
+            "reversedMessage": "Overthinking has chilled your heart. Listen to others too."
+        },
+        "major03": {
+            "name": "The Empress",
+            "uprightKeywords": "Abundance · Love · Harvest",
+            "uprightMessage": "What you have nurtured bears fruit. Do not fear receiving.",
+            "reversedKeywords": "Smothering · Idleness · Waste",
+            "reversedMessage": "Beware giving too much. Fill your own cup as well."
+        },
+        "major04": {
+            "name": "The Emperor",
+            "uprightKeywords": "Stability · Responsibility · Leadership",
+            "uprightMessage": "Time to build firm ground. Hold to what you decided.",
+            "reversedKeywords": "Stubbornness · Control · Self-righteousness",
+            "reversedMessage": "Pushing by force? Softness will open the way."
+        },
+        "major05": {
+            "name": "The Hierophant",
+            "uprightKeywords": "Trust · Tradition · Guidance",
+            "uprightMessage": "Trusted people and old wisdom will truly help you.",
+            "reversedKeywords": "Formality · Rebellion · Isolation",
+            "reversedMessage": "Rules bind you. Choose again by your own thinking."
+        },
+        "major06": {
+            "name": "The Lovers",
+            "uprightKeywords": "Union · Choice · Harmony",
+            "uprightMessage": "Follow where your heart is drawn. Honest choices bring good ties.",
+            "reversedKeywords": "Indecision · Temptation · Missed signals",
+            "reversedMessage": "An undecided heart shakes the bond. Find your true feelings."
+        },
+        "major07": {
+            "name": "The Chariot",
+            "uprightKeywords": "Advance · Victory · Willpower",
+            "uprightMessage": "Shake off doubt and drive on. Victory is right ahead.",
+            "reversedKeywords": "Runaway · Setback · Lost direction",
+            "reversedMessage": "The reins have slipped. Fix your eyes on the goal again."
+        },
+        "major08": {
+            "name": "Strength",
+            "uprightKeywords": "Courage · Patience · Gentle strength",
+            "uprightMessage": "Not force but a calm heart will tame the trouble.",
+            "reversedKeywords": "Timidity · Lost confidence · Irritation",
+            "reversedMessage": "You forgot your strength. Slow down and settle your heart."
+        },
+        "major09": {
+            "name": "The Hermit",
+            "uprightKeywords": "Reflection · Seeking · Solitude",
+            "uprightMessage": "Time alone lights the answer. The lamp is within you.",
+            "reversedKeywords": "Withdrawal · Isolation · Suspicion",
+            "reversedMessage": "You carry too much alone. Open the door a little."
+        },
+        "major10": {
+            "name": "Wheel of Fortune",
+            "uprightKeywords": "Turning point · Chance · Fate",
+            "uprightMessage": "The tide is changing. Seize the chance that comes.",
+            "reversedKeywords": "Stagnation · Mismatch · Bad luck",
+            "reversedMessage": "Do not fight the flow; wait for the wheel to turn again."
+        },
+        "major11": {
+            "name": "Justice",
+            "uprightKeywords": "Fairness · Balance · Decision",
+            "uprightMessage": "Things are weighed rightly. Honest judgment is rewarded.",
+            "reversedKeywords": "Unfairness · Bias · Delay",
+            "reversedMessage": "The scales are tipped. Look at the facts again calmly."
+        },
+        "major12": {
+            "name": "The Hanged Man",
+            "uprightKeywords": "Patience · New perspective · Devotion",
+            "uprightMessage": "When you cannot move, the upside-down view reveals answers.",
+            "reversedKeywords": "Futility · Clinging · Pointless sacrifice",
+            "reversedMessage": "Enduring for nothing? Find the courage to let go."
+        },
+        "major13": {
+            "name": "Death",
+            "uprightKeywords": "Ending · Transformation · Rebirth",
+            "uprightMessage": "One chapter closes and a new door begins to open.",
+            "reversedKeywords": "Stagnation · Lingering · Fear of change",
+            "reversedMessage": "You cling to what has ended. Let go and feel lighter."
+        },
+        "major14": {
+            "name": "Temperance",
+            "uprightKeywords": "Harmony · Moderation · Healing",
+            "uprightMessage": "Blend different things slowly. There is no need to hurry.",
+            "reversedKeywords": "Discord · Excess · Waste",
+            "reversedMessage": "Balance has slipped somewhere. Remember the middle way."
+        },
+        "major15": {
+            "name": "The Devil",
+            "uprightKeywords": "Temptation · Attachment · Bondage",
+            "uprightMessage": "Something you cannot quit binds you. The chain is looser than it seems.",
+            "reversedKeywords": "Release · Awakening · Cutting ties",
+            "reversedMessage": "The time to break free has come. You can cut bad ties."
+        },
+        "major16": {
+            "name": "The Tower",
+            "uprightKeywords": "Collapse · Shock · Awakening",
+            "uprightMessage": "Your assumptions fall. After the ruin, true ground appears.",
+            "reversedKeywords": "Tension · Warning signs · Avoidance",
+            "reversedMessage": "You sense the danger. Small repairs are possible now."
+        },
+        "major17": {
+            "name": "The Star",
+            "uprightKeywords": "Hope · Healing · Inspiration",
+            "uprightMessage": "After a dark night, a quiet light of hope shines in.",
+            "reversedKeywords": "Disappointment · Pessimism · Lost ideals",
+            "reversedMessage": "Hope may feel far, but the star has not gone out."
+        },
+        "major18": {
+            "name": "The Moon",
+            "uprightKeywords": "Anxiety · Illusion · Wavering heart",
+            "uprightMessage": "Fear of the unseen spreads. Do not rush to decide.",
+            "reversedKeywords": "Clearing mist · Truth · Recovery",
+            "reversedMessage": "What was vague is slowly becoming clear."
+        },
+        "major19": {
+            "name": "The Sun",
+            "uprightKeywords": "Success · Joy · Vitality",
+            "uprightMessage": "A bright light shines on you. Let yourself be glad.",
+            "reversedKeywords": "Forced cheer · Delay · Overconfidence",
+            "reversedMessage": "Joy is a little ahead. The sun is there even on cloudy days."
+        },
+        "major20": {
+            "name": "Judgement",
+            "uprightKeywords": "Revival · Decision · A calling",
+            "uprightMessage": "The past is rewarded; it is time to be reborn.",
+            "reversedKeywords": "Regret · Hesitation · Missed chance",
+            "reversedMessage": "The past holds you. Listen again for the voice that calls."
+        },
+        "major21": {
+            "name": "The World",
+            "uprightKeywords": "Completion · Achievement · Wholeness",
+            "uprightMessage": "A long journey closes into a circle. Congratulations.",
+            "reversedKeywords": "Unfinished · One step short · Stalling",
+            "reversedMessage": "Nearly complete. Do not forget the final touch."
+        },
+        "wands01": {
+            "name": "Ace of Wands",
+            "uprightKeywords": "Passion · Beginning · Creative fire",
+            "uprightMessage": "A new fire lights in your chest. Reach for what you want.",
+            "reversedKeywords": "Misfire · Lack of drive · Delay",
+            "reversedMessage": "The spark will not catch yet. Wait for the right moment."
+        },
+        "wands02": {
+            "name": "Two of Wands",
+            "uprightKeywords": "Planning · Vision · Resolve",
+            "uprightMessage": "Look out far and decide your next step.",
+            "reversedKeywords": "Doubt · Unease · Plans falling through",
+            "reversedMessage": "Your outlook may be loose. Firm up your footing first."
+        },
+        "wands03": {
+            "name": "Three of Wands",
+            "uprightKeywords": "Expansion · Expectation · Far horizons",
+            "uprightMessage": "What you sowed is spreading. Stay hopeful while you wait.",
+            "reversedKeywords": "Delay · Letdown · Misjudgment",
+            "reversedMessage": "It may take longer than hoped. Adjust the plan a little."
+        },
+        "wands04": {
+            "name": "Four of Wands",
+            "uprightKeywords": "Celebration · Peace · Milestone",
+            "uprightMessage": "A time to share joy. Celebrate this landmark.",
+            "reversedKeywords": "Small discontent · Awkwardness · Unfinished",
+            "reversedMessage": "The form is set, but the heart lags. Take your time."
+        },
+        "wands05": {
+            "name": "Five of Wands",
+            "uprightKeywords": "Competition · Conflict · Rivalry",
+            "uprightMessage": "Clashing sharpens your strength.",
+            "reversedKeywords": "Pointless quarrels · Avoidance · Truce",
+            "reversedMessage": "Let go of empty arguments. It is time to meet halfway."
+        },
+        "wands06": {
+            "name": "Six of Wands",
+            "uprightKeywords": "Victory · Praise · Confidence",
+            "uprightMessage": "Your effort is recognized and others cheer you.",
+            "reversedKeywords": "Pride · Fear of judgment · Late success",
+            "reversedMessage": "You mind others' eyes too much. Trust your own pace."
+        },
+        "wands07": {
+            "name": "Seven of Wands",
+            "uprightKeywords": "Defense · Perseverance · Standing firm",
+            "uprightMessage": "Standing high, you have the strength to hold your ground.",
+            "reversedKeywords": "Faltering · Overwhelmed · Retreat",
+            "reversedMessage": "Do not guard everything alone. You may ask for help."
+        },
+        "wands08": {
+            "name": "Eight of Wands",
+            "uprightKeywords": "Swift change · News · Momentum",
+            "uprightMessage": "Things begin to move all at once. Ride the flow.",
+            "reversedKeywords": "Hold-ups · Haste · Crossed wires",
+            "reversedMessage": "Hurrying spins your wheels. Prepare while you wait for news."
+        },
+        "wands09": {
+            "name": "Nine of Wands",
+            "uprightKeywords": "Vigilance · Endurance · Last stand",
+            "uprightMessage": "Battered as you are, you can make it through.",
+            "reversedKeywords": "Exhaustion · Suspicion · At the limit",
+            "reversedMessage": "You are worn out. Lowering your guard to rest is needed."
+        },
+        "wands10": {
+            "name": "Ten of Wands",
+            "uprightKeywords": "Burden · Duty · Carrying too much",
+            "uprightMessage": "You carry too much. Choose only what you truly need.",
+            "reversedKeywords": "Release · Setting down · Collapse",
+            "reversedMessage": "Time to set the load down. Let go and walk again."
+        },
+        "wands11": {
+            "name": "Page of Wands",
+            "uprightKeywords": "Curiosity · Challenge · Good news",
+            "uprightMessage": "Exciting news is on its way. Jump in openly.",
+            "reversedKeywords": "Whims · Short attention · Immaturity",
+            "reversedMessage": "You start but never finish. Try narrowing it to one."
+        },
+        "wands12": {
+            "name": "Knight of Wands",
+            "uprightKeywords": "Action · Adventure · Passion",
+            "uprightMessage": "Run with your burning heart. Momentum is on your side.",
+            "reversedKeywords": "Impatience · Rashness · Half-measures",
+            "reversedMessage": "All speed, no footing. Ease off a little."
+        },
+        "wands13": {
+            "name": "Queen of Wands",
+            "uprightKeywords": "Confidence · Charm · Brightness",
+            "uprightMessage": "Your own brightness draws people near.",
+            "reversedKeywords": "Jealousy · Moodiness · Shaken confidence",
+            "reversedMessage": "Comparing yourself unsettles you. Cherish your own fire."
+        },
+        "wands14": {
+            "name": "King of Wands",
+            "uprightKeywords": "Leadership · Vision · Passionate guidance",
+            "uprightMessage": "You have the power to dream big and lead others.",
+            "reversedKeywords": "Arrogance · Dogmatism · Impatience",
+            "reversedMessage": "Forcefulness pushes people away. Listen to them too."
+        },
+        "cups01": {
+            "name": "Ace of Cups",
+            "uprightKeywords": "New love · Emotion · Overflowing heart",
+            "uprightMessage": "Your heart's cup overflows with love. A meeting is near.",
+            "reversedKeywords": "Emotional thirst · Blocked feelings · Missed connection",
+            "reversedMessage": "You hold your feelings back. Honest tears matter too."
+        },
+        "cups02": {
+            "name": "Two of Cups",
+            "uprightKeywords": "Bond · Mutual love · Partnership",
+            "uprightMessage": "Someone shares your heart. Value an equal bond.",
+            "reversedKeywords": "Discord · Misunderstanding · Imbalance",
+            "reversedMessage": "Feelings run one way. Talk it through."
+        },
+        "cups03": {
+            "name": "Three of Cups",
+            "uprightKeywords": "Celebration · Friendship · Sharing",
+            "uprightMessage": "Share joy with friends. Laughter calls good luck.",
+            "reversedKeywords": "Complacency · Overindulgence · Gossip",
+            "reversedMessage": "Do not get swept away by fun. Keep a gentle distance."
+        },
+        "cups04": {
+            "name": "Four of Cups",
+            "uprightKeywords": "Apathy · Discontent · Overlooking",
+            "uprightMessage": "In your boredom, are you missing the cup offered to you?",
+            "reversedKeywords": "Awakening · New interest · Fresh start",
+            "reversedMessage": "A closed heart is opening. Accept a new invitation."
+        },
+        "cups05": {
+            "name": "Five of Cups",
+            "uprightKeywords": "Loss · Regret · Grief",
+            "uprightMessage": "Behind your mourning, some cups still stand.",
+            "reversedKeywords": "Recovery · Acceptance · Hope",
+            "reversedMessage": "Sorrow is slowly healing. Lift your face."
+        },
+        "cups06": {
+            "name": "Six of Cups",
+            "uprightKeywords": "Memories · Nostalgia · Innocence",
+            "uprightMessage": "Familiar people and memories warm your heart.",
+            "reversedKeywords": "Living in the past · Immaturity · Moving on",
+            "reversedMessage": "You dwell too much on the past. Live in the present."
+        },
+        "cups07": {
+            "name": "Seven of Cups",
+            "uprightKeywords": "Fantasy · Confusion · Too many choices",
+            "uprightMessage": "Only dreams keep growing. Which one do you truly want?",
+            "reversedKeywords": "Facing reality · Decision · Awakening",
+            "reversedMessage": "Waking from illusion, the path to choose grows clear."
+        },
+        "cups08": {
+            "name": "Eight of Cups",
+            "uprightKeywords": "Departure · Letting go · True desire",
+            "uprightMessage": "Leave what does not fulfill you and head somewhere new.",
+            "reversedKeywords": "Hesitation · Lingering · Returning",
+            "reversedMessage": "Torn between leaving and staying. Follow your heart."
+        },
+        "cups09": {
+            "name": "Nine of Cups",
+            "uprightKeywords": "Wishes granted · Satisfaction · Happiness",
+            "uprightMessage": "This is the wish card. Savor the feeling of fulfillment.",
+            "reversedKeywords": "Greed · Smugness · Something missing",
+            "reversedMessage": "Even when full, you feel lacking. Look at what you have."
+        },
+        "cups10": {
+            "name": "Ten of Cups",
+            "uprightKeywords": "Family joy · Harmony · Peace of mind",
+            "uprightMessage": "Quiet happiness surrounds you and those you love.",
+            "reversedKeywords": "Family discord · Distance · Ideal vs. real",
+            "reversedMessage": "A small crack with someone close. Put it into words."
+        },
+        "cups11": {
+            "name": "Page of Cups",
+            "uprightKeywords": "Open heart · Imagination · Gentle news",
+            "uprightMessage": "Heartwarming news or a budding romance is coming.",
+            "reversedKeywords": "Dependence · Sensitivity · Escapism",
+            "reversedMessage": "Feelings sweep you along. Look with older eyes."
+        },
+        "cups12": {
+            "name": "Knight of Cups",
+            "uprightKeywords": "Romance · Invitation · Sincere feelings",
+            "uprightMessage": "A kind invitation or offer arrives. Open your heart to it.",
+            "reversedKeywords": "Sweet talk · Fickleness · Daydreaming",
+            "reversedMessage": "A deal too sweet may hide something. Watch deeds, not words."
+        },
+        "cups13": {
+            "name": "Queen of Cups",
+            "uprightKeywords": "Compassion · Empathy · Deep affection",
+            "uprightMessage": "Your kindness in standing by others is your strength.",
+            "reversedKeywords": "Emotional waves · Dependence · Self-sacrifice",
+            "reversedMessage": "You carry others' feelings too much. Care for yourself."
+        },
+        "cups14": {
+            "name": "King of Cups",
+            "uprightKeywords": "Tolerance · Generosity · Composure",
+            "uprightMessage": "A big heart that stays calm even on rough waves.",
+            "reversedKeywords": "Suppressed feelings · Moodiness · Insincerity",
+            "reversedMessage": "You hide your heart behind calm. Allow your true feelings."
+        },
+        "swords01": {
+            "name": "Ace of Swords",
+            "uprightKeywords": "Decision · Clarity · Truth",
+            "uprightMessage": "A sharp answer that cuts through doubt is in your hand.",
+            "reversedKeywords": "Confusion · Poor judgment · Cutting words",
+            "reversedMessage": "Your judgment is clouded. Beware words that wound."
+        },
+        "swords02": {
+            "name": "Two of Swords",
+            "uprightKeywords": "Stalemate · Balance · Eyes closed",
+            "uprightMessage": "Unable to decide, you close your heart. Dare to lift the blindfold.",
+            "reversedKeywords": "Time to decide · Truth surfaces · Confusion",
+            "reversedMessage": "What was on hold begins to move. Choose honestly."
+        },
+        "swords03": {
+            "name": "Three of Swords",
+            "uprightKeywords": "Heartache · Sorrow · Parting",
+            "uprightMessage": "The pain in your chest is real. Allow yourself to cry.",
+            "reversedKeywords": "Recovery · Easing pain · Forgiveness",
+            "reversedMessage": "The wound is slowly healing. It is time to forgive the past."
+        },
+        "swords04": {
+            "name": "Four of Swords",
+            "uprightKeywords": "Rest · Recuperation · Recharging",
+            "uprightMessage": "This is not the time to fight. Rest well.",
+            "reversedKeywords": "Restarting · Restlessness · Unable to rest",
+            "reversedMessage": "Moving with no pause? Recover a little more."
+        },
+        "swords05": {
+            "name": "Five of Swords",
+            "uprightKeywords": "Win and loss · Conflict · Bitter aftertaste",
+            "uprightMessage": "Even winning this fight feels empty. What do you want to gain?",
+            "reversedKeywords": "Reconciliation · Conceding · Regret",
+            "reversedMessage": "Drop your pride and the bond can be rebuilt."
+        },
+        "swords06": {
+            "name": "Six of Swords",
+            "uprightKeywords": "Transition · Departure · Toward calm",
+            "uprightMessage": "Leaving the rough shore, you move toward quieter waters.",
+            "reversedKeywords": "Stuck · Unresolved · No way back",
+            "reversedMessage": "Problems left behind hold you. Something must be faced."
+        },
+        "swords07": {
+            "name": "Seven of Swords",
+            "uprightKeywords": "Strategy · Cunning · Going alone",
+            "uprightMessage": "Wits matter more than force now, but stay honest.",
+            "reversedKeywords": "Exposure · Remorse · Coming clean",
+            "reversedMessage": "Secrets may come out. Speaking honestly will ease you."
+        },
+        "swords08": {
+            "name": "Eight of Swords",
+            "uprightKeywords": "Restriction · Self-limiting beliefs · Trapped",
+            "uprightMessage": "What binds you may be your own thoughts. The ropes are loose.",
+            "reversedKeywords": "Release · Clear view · Escape",
+            "reversedMessage": "Assumptions loosen and you can move freely."
+        },
+        "swords09": {
+            "name": "Nine of Swords",
+            "uprightKeywords": "Anxiety · Nightmares · Sleepless nights",
+            "uprightMessage": "Night makes worry look large. Morning will change the view.",
+            "reversedKeywords": "Recovery · Easing worry · Opening up",
+            "reversedMessage": "Sharing with someone will lighten your heart."
+        },
+        "swords10": {
+            "name": "Ten of Swords",
+            "uprightKeywords": "Ending · Rock bottom · Dawn after the low",
+            "uprightMessage": "It cannot get worse. Dawn is visible on the horizon.",
+            "reversedKeywords": "Signs of recovery · The worst is over · Rising",
+            "reversedMessage": "The hard time is passing. Get up slowly."
+        },
+        "swords11": {
+            "name": "Page of Swords",
+            "uprightKeywords": "Curiosity · Observation · Gathering facts",
+            "uprightMessage": "Watch well and listen well. Stay alert to new news.",
+            "reversedKeywords": "Gossip · Prying · Loose lips",
+            "reversedMessage": "Words run ahead. Confirm before you speak."
+        },
+        "swords12": {
+            "name": "Knight of Swords",
+            "uprightKeywords": "Speed · Daring · Direct opinions",
+            "uprightMessage": "Charge straight ahead. Quick action decides the match.",
+            "reversedKeywords": "Haste · Aggression · Thoughtlessness",
+            "reversedMessage": "You rush and leave others behind. Wait a moment."
+        },
+        "swords13": {
+            "name": "Queen of Swords",
+            "uprightKeywords": "Clarity · Independence · Frankness",
+            "uprightMessage": "A cool eye and candid words make things clear.",
+            "reversedKeywords": "Coldness · Sarcasm · Isolation",
+            "reversedMessage": "Your rightness is too sharp. Add some kindness."
+        },
+        "swords14": {
+            "name": "King of Swords",
+            "uprightKeywords": "Judgment · Logic · Fairness",
+            "uprightMessage": "You can judge rightly by reason, not by feeling.",
+            "reversedKeywords": "Harshness · Dogmatism · Verbal force",
+            "reversedMessage": "Are you crushing others with logic? Hear the heart too."
+        },
+        "pentacles01": {
+            "name": "Ace of Pentacles",
+            "uprightKeywords": "New harvest · Opportunity · Prosperity",
+            "uprightMessage": "A tangible gift or a sure chance comes into your hands.",
+            "reversedKeywords": "Missed chance · Waste · Plans falling through",
+            "reversedMessage": "Overlooking the chance before you? Tend to the basics."
+        },
+        "pentacles02": {
+            "name": "Two of Pentacles",
+            "uprightKeywords": "Juggling · Flexibility · Balance",
+            "uprightMessage": "Swaying, yet you keep the balance well.",
+            "reversedKeywords": "Overloaded · Chaos · Instability",
+            "reversedMessage": "Too much in hand to keep up. Set your priorities."
+        },
+        "pentacles03": {
+            "name": "Three of Pentacles",
+            "uprightKeywords": "Skill · Teamwork · Recognition",
+            "uprightMessage": "Your craft is recognized. Join forces with others.",
+            "reversedKeywords": "Poor teamwork · Shortcuts · Inexperience",
+            "reversedMessage": "You are out of step. Check everyone's role again."
+        },
+        "pentacles04": {
+            "name": "Four of Pentacles",
+            "uprightKeywords": "Security · Possession · Holding on",
+            "uprightMessage": "Guard what you have built. Steadiness pays off.",
+            "reversedKeywords": "Clinging · Stinginess · Fear of loss",
+            "reversedMessage": "You grip too tightly. Loosen up and things will flow."
+        },
+        "pentacles05": {
+            "name": "Five of Pentacles",
+            "uprightKeywords": "Hardship · Isolation · Cold times",
+            "uprightMessage": "Times are hard, but a light of help is close by.",
+            "reversedKeywords": "Recovery · Relief · Leaving hardship",
+            "reversedMessage": "The worst is passing. Take the hand that is offered."
+        },
+        "pentacles06": {
+            "name": "Six of Pentacles",
+            "uprightKeywords": "Generosity · Sharing · Fairness",
+            "uprightMessage": "Giving and receiving flow well together.",
+            "reversedKeywords": "Unfairness · Strings attached · Imbalance",
+            "reversedMessage": "Giver and receiver are out of balance."
+        },
+        "pentacles07": {
+            "name": "Seven of Pentacles",
+            "uprightKeywords": "Waiting for growth · Review · Patience",
+            "uprightMessage": "The harvest is near. Watch over what has grown.",
+            "reversedKeywords": "Impatience · Futility · Wrong approach",
+            "reversedMessage": "If effort bears no fruit, it is time to review the method."
+        },
+        "pentacles08": {
+            "name": "Eight of Pentacles",
+            "uprightKeywords": "Practice · Diligence · Steady work",
+            "uprightMessage": "Patient effort becomes real skill.",
+            "reversedKeywords": "Rut · Cutting corners · Perfectionism",
+            "reversedMessage": "Tired of repetition? Remember why you began."
+        },
+        "pentacles09": {
+            "name": "Nine of Pentacles",
+            "uprightKeywords": "Independence · Abundance · Grace",
+            "uprightMessage": "Relax and enjoy the abundance you earned yourself.",
+            "reversedKeywords": "Vanity · Dependence · Extravagance",
+            "reversedMessage": "You focus on appearances. Value what is inside."
+        },
+        "pentacles10": {
+            "name": "Ten of Pentacles",
+            "uprightKeywords": "Prosperity · Family · Legacy",
+            "uprightMessage": "Lasting abundance and happiness handed down await.",
+            "reversedKeywords": "Family trouble · Inheritance disputes · Instability",
+            "reversedMessage": "Friction over family or money. Talk it over early."
+        },
+        "pentacles11": {
+            "name": "Page of Pentacles",
+            "uprightKeywords": "Study · Sincerity · Steady steps",
+            "uprightMessage": "Learning leads to harvest. Cherish small steps.",
+            "reversedKeywords": "Laziness · Unrealistic · Procrastination",
+            "reversedMessage": "Dreaming with idle hands. Do what you can today."
+        },
+        "pentacles12": {
+            "name": "Knight of Pentacles",
+            "uprightKeywords": "Reliability · Responsibility · Persistence",
+            "uprightMessage": "Slow but sure, you will reach your goal.",
+            "reversedKeywords": "Stagnation · Stubbornness · Boredom",
+            "reversedMessage": "Too cautious to move. Try a small change."
+        },
+        "pentacles13": {
+            "name": "Queen of Pentacles",
+            "uprightKeywords": "Nurturing · Homeliness · Practical kindness",
+            "uprightMessage": "You have the power to tend daily life and warmly support others.",
+            "reversedKeywords": "Overly domestic · Worry · Putting yourself last",
+            "reversedMessage": "You care for everyone but yourself. Fill your own cup."
+        },
+        "pentacles14": {
+            "name": "King of Pentacles",
+            "uprightKeywords": "Success · Wealth · Dependability",
+            "uprightMessage": "Effort becomes solid results; you become the one others lean on.",
+            "reversedKeywords": "Materialism · Stubbornness · Calculation",
+            "reversedMessage": "You cling to money and status. Do not lose what matters."
+        }
+    }
+}

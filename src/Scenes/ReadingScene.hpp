@@ -24,6 +24,7 @@ namespace Tarot {
         HistoryEntry replayEntry;
         bool         autoFlip  = false;    // 配り終えたら自動で順にめくる（撮影用）
         bool         autoFocus = false;    // めくり終えたら 1 枚目を手に取る（撮影用）
+        bool         forceMajor = false;   // 大アルカナだけを配る（演出の撮影用）
     };
 
     class ReadingScene : public Tsukino::EngineIntegration::GameSceneBase {
@@ -66,6 +67,7 @@ namespace Tarot {
         Tsukino::ECS::Entity m_back     = entt::null;    // 「札を選び直す」の名札
         size_t               m_focused  = static_cast<size_t>(-1);
         std::vector<Slot>    m_slots;
+        std::vector<float>   m_revealAt;    // 札が返り切る時刻（その瞬間に光らせる。負なら予約なし）
         UI::ResultPanel      m_panel;
     };
 

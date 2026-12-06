@@ -19,6 +19,7 @@ namespace Tarot {
         bool  faceUp    = false;    // 表を向いているか
         float yaw       = 0.0f;     // 卓の上での向き（ラジアン。逆位置の 180° は含まない）
         bool  hovered   = false;    // カーソルが重なっているか
+        Tsukino::ECS::Entity face = entt::null;    // 表の板（めくった瞬間に光らせる）
     };
 
     //! 卓・カメラ（CameraRigComponent 付き）・灯りを置き、カードとカメラを動かすシステムを登録します。

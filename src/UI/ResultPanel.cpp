@@ -2,6 +2,8 @@
 //! @file   ResultPanel.cpp
 //! @brief  画面右の結果の紙の実装
 //----------------------------------------------------------------------------
+#include <Effects/Effects.hpp>
+#include <Game/Localization.hpp>
 #include <UI/ResultPanel.hpp>
 
 #include <Tarot/CardData.hpp>
@@ -29,7 +31,8 @@ namespace Tarot::UI {
         m_root = Image(scene, Images::kPanelResult, kPanelTopLeft, 20, entt::null, true);
         AddFloat(scene, m_root, 101, false, 2.0f);
 
-        m_kicker      = Label(scene, kicker, hlslpp::float2(kLeft + 34, 50), TextStyle::Whisper, m_root, 30);
+        // 一番上の小さな見出しは、上の金の線（紙の 43〜52px）より下、左上の菱形の飾りより右に置く
+        m_kicker      = Label(scene, kicker, hlslpp::float2(kLeft + 34, 60), TextStyle::Whisper, m_root, 30);
         m_heading     = Label(scene, "", hlslpp::float2(kLeft - 2, 84), TextStyle::Heading, m_root, 30, kTextWidth);
         m_hint        = Label(scene, "", hlslpp::float2(kLeft, 128), TextStyle::Whisper, m_root, 30, kTextWidth);
         m_cardName    = Label(scene, "", hlslpp::float2(kLeft - 3, 170), TextStyle::Heading, m_root, 30, kTextWidth, 0.86f);
@@ -39,7 +42,8 @@ namespace Tarot::UI {
         scene.GetRegistry().GetComponent<FontComponent>(m_keywords).maxWidth = kTextWidth;    // 一行のまま縮める
         m_message     = Label(scene, "", hlslpp::float2(kLeft, 302), TextStyle::Body, m_root, 30, kTextWidth);
         m_intro       = Label(scene, "", hlslpp::float2(kLeft, 140), TextStyle::Body, m_root, 30, kTextWidth);
-        Label(scene, footer, hlslpp::float2(kLeft + 6, 418), TextStyle::Whisper, m_root, 30, kTextWidth, 0.36f);
+        // 操作の案内（3 行）。左下の角の渦の飾りにかからないよう、本文より右から書く
+        Label(scene, footer, hlslpp::float2(kLeft + 24, 418), TextStyle::Whisper, m_root, 30, kTextWidth - 18.0f, 0.36f);
     }
 
     void ResultPanel::SetText(Tsukino::ECS::Scene& scene, Tsukino::ECS::Entity e, const std::string& text) {
@@ -72,16 +76,24 @@ namespace Tarot::UI {
 
     void ResultPanel::ShowCard(Tsukino::ECS::Scene& scene, const std::string& position, const std::string& hint, int cardIndex, bool reversed) {
         const auto&       info     = AllCards()[cardIndex];
+        const auto&       text     = CardTextOf(cardIndex);
         const std::string heading  = WrapText(position, kTextWidth, TextStyle::Heading);
         const std::string hintText = WrapText(hint, kTextWidth, TextStyle::Whisper);
-        const std::string keywords = reversed ? info.reversedKeywords : info.uprightKeywords;    // 一行のまま（長ければ縮む）
+        const std::string keywords = reversed ? text.reversedKeywords : text.uprightKeywords;    // 一行のまま（長ければ縮む）
         SetText(scene, m_intro, "");
         SetText(scene, m_heading, heading);
         SetText(scene, m_hint, hintText);
-        SetText(scene, m_cardName, info.nameJa);
-        SetText(scene, m_orientation, std::string(reversed ? "逆位置" : "正位置") + "　―　" + info.nameEn);
+        SetText(scene, m_cardName, text.name);
+        // 大アルカナは名前を褪せた金にして、きらめきを 1 回流す
+        const bool major = info.arcana == Arcana::Major;
+        scene.GetRegistry().GetComponent<FontComponent>(m_cardName).color = major ? Srgb(0.62f, 0.4f, 0.12f) : Srgb(0.2f, 0.12f, 0.09f);
+        if(major) {
+            Fx::AddGlint(scene, m_root, cardIndex, true);
+        }
+        // 英語のときは英語名を重ねて書かない
+        SetText(scene, m_orientation, Text(reversed ? "card.reversed" : "card.upright") + (CurrentLanguage() == Language::English ? std::string() : "　―　" + std::string(info.nameEn)));
         SetText(scene, m_keywords, keywords);
-        Typewrite(scene, m_message, WrapText(reversed ? info.reversedMessage : info.uprightMessage, kTextWidth, TextStyle::Body), 0.25f, 30.0f);
+        Typewrite(scene, m_message, WrapText(reversed ? text.reversedMessage : text.uprightMessage, kTextWidth, TextStyle::Body), 0.25f, 30.0f);
 
         // 折り返した行数に合わせて上から積み直す（長いキーワードや見出しが下の文字にかぶらないように）
         auto lines = [](const std::string& text) { return text.empty() ? 0.0f : 1.0f + static_cast<float>(std::count(text.begin(), text.end(), '\n')); };

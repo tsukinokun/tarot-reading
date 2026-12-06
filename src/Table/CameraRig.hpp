@@ -20,6 +20,7 @@ namespace Tarot {
         float          distance    = 5.0f;                                // いまの距離
         bool           initialized = false;
         float          time        = 0.0f;    // 漂い（ごく小さな揺れ）の時間
+        float          zoomPunch   = 0.0f;    // 一瞬寄る量（距離に対する割合。大アルカナの演出。時間で 0 へ戻る）
     };
 
     //! 卓の上の範囲を、画面の左から leftShare の幅に収めるように目標を決めます。

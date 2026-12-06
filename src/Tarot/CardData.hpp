@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------
 //! @file   CardData.hpp
-//! @brief  タロット 78 枚の名前と正位置・逆位置の意味
+//! @brief  タロット 78 枚の一覧（ID・組・番号）
 //----------------------------------------------------------------------------
 #pragma once
 #include <array>
@@ -17,17 +17,12 @@ namespace Tarot {
         Pentacles,
     };
 
-    //! 1 枚のカードの名前と意味です。
+    //! 1 枚のカードです。名前と意味の文章は言語ごとの JSON にあり、CardTextOf(index) で引きます。
     struct CardInfo {
-        const char* id;                  // 素材のファイル名（major00, cups14 など）
-        const char* nameJa;              // 日本語名
-        const char* nameEn;              // 英語名
-        Arcana      arcana;              // 組
-        int         number;              // 大アルカナは 0〜21、小アルカナは 1〜14（11〜14 は宮廷札）
-        const char* uprightKeywords;     // 正位置のキーワード
-        const char* uprightMessage;      // 正位置の短い解説
-        const char* reversedKeywords;    // 逆位置のキーワード
-        const char* reversedMessage;     // 逆位置の短い解説
+        const char* id;        // 素材と文章のキー（major00, cups14 など）
+        const char* nameEn;    // 英語名（言語によらず、結果の紙に添える）
+        Arcana      arcana;    // 組
+        int         number;    // 大アルカナは 0〜21、小アルカナは 1〜14（11〜14 は宮廷札）
     };
 
     constexpr int kCardCount = 78;

@@ -93,10 +93,15 @@
 
 ## 音楽
 
+元の録音は Commons の FLAC で、ゲームには Commons が自動で作る MP3 版（同じ録音・同じライセンス）を使っています。
+
 | ファイル | 曲 | ライセンス | Commons のページ |
 |---|---|---|---|
-| `Assets/Music/gymnopedie1.flac` | Satie Gymnopedie No 1 performed by Michael Laucke | Public domain | [link](https://commons.wikimedia.org/wiki/File:Satie_Gymnopedie_No_1_performed_by_Michael_Laucke.flac) |
-| `Assets/Music/gymnopedie2.flac` | Satie Gymnopedie No 2 performed by Michael Laucke | Public domain | [link](https://commons.wikimedia.org/wiki/File:Satie_Gymnopedie_No_2_performed_by_Michael_Laucke.flac) |
+| `Assets/Music/gymnopedie1.mp3` | Satie Gymnopedie No 1 performed by Michael Laucke | Public domain | [link](https://commons.wikimedia.org/wiki/File:Satie_Gymnopedie_No_1_performed_by_Michael_Laucke.flac) |
+| `Assets/Music/gymnopedie2.mp3` | Satie Gymnopedie No 2 performed by Michael Laucke | Public domain | [link](https://commons.wikimedia.org/wiki/File:Satie_Gymnopedie_No_2_performed_by_Michael_Laucke.flac) |
+| `Assets/Music/debussy_terrasse.mp3` | Claude Debussy - Préludes (Livre II) - VII. La Terrasse des audiences du clair de lune (Marcelle Meyer, 1956) | Public domain | [link](https://commons.wikimedia.org/wiki/File:Claude_Debussy_-_Pr%C3%A9ludes_(Livre_II)_-_VII._La_Terrasse_des_audiences_du_clair_de_lune_(Marcelle_Meyer,_1956).flac) |
+| `Assets/Music/nocturne_op72_1.mp3` | Chopin - Nocturne No. 19 in E minor, Op. 72 No. 1 (Luke Faulkner) | Public domain | [link](https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._19_in_E_minor,_Op._72_No._1_(Luke_Faulkner).flac) |
+| `Assets/Music/nocturne_op55_2.mp3` | Chopin - Nocturne No. 16 in E-flat major, Op. 55 No. 2 (Xuan He) | Public domain | [link](https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._16_in_E-flat_major,_Op._55_No._2_(Xuan_He).flac) |
 
 ## フォント
 

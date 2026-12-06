@@ -33,6 +33,8 @@ project "Tarot"
     includedirs { "src" }
 
     tsukino_link()
+    -- exe とウィンドウのアイコン（Tools/gen_icon.py で描く）
+    tsukino_icon("Assets/Icon/App.ico")
     tsukino_release_payload()
 
     -- Release は exe の隣が基準になるため、ゲームの Assets をコピーする

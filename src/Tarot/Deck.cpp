@@ -59,9 +59,18 @@ namespace Tarot {
         }
         check(kBackMaterialPath);
         check("Assets/Textures/Cards/back.jpg");
-        check("Assets/Music/gymnopedie1.flac");
-        check("Assets/Music/gymnopedie2.flac");
+        check("Assets/Music/gymnopedie1.mp3");
+        check("Assets/Music/gymnopedie2.mp3");
+        check("Assets/Music/debussy_terrasse.mp3");
+        check("Assets/Music/nocturne_op72_1.mp3");
+        check("Assets/Music/nocturne_op55_2.mp3");
         check("Assets/Fonts/Mincho.dfont");
+        check("Assets/Icon/App.ico");
+        check("Assets/Data/Tuning.json");
+        for(const char* text : {"ja", "en"}) {
+            check(std::string("Assets/Data/Text/") + text + ".json");
+            check(std::string("Assets/Data/Text/Cards.") + text + ".json");
+        }
         check("Assets/Fonts/MinchoBold.dfont");
         check("Assets/Fonts/ShipporiMincho-Regular.ttf");
         check("Assets/Fonts/ShipporiMincho-Bold.ttf");

@@ -4,7 +4,8 @@
     python -I Tools/fetch_assets.py --force    全部取り直す
 
 カード: 「RWS Tarot 1910」の 78 枚（Pamela Colman Smith, 1910, Public domain）
-BGM   : Michael Laucke による Satie「ジムノペディ」第1番・第2番の録音（Public domain）
+BGM   : Satie「ジムノペディ」第1番・第2番（Michael Laucke）、Debussy「月の光が降り注ぐテラス」（Marcelle Meyer）、
+        Chopin 夜想曲 Op.72-1・Op.55-2（Musopen）。いずれも録音が Public domain
 書体  : Shippori Mincho（FONTDASU, SIL Open Font License 1.1）。google/fonts の GitHub から取得
 
 取得した各ファイルの出典・作者・ライセンスは Tools/asset_sources.json に書き出す（CREDITS.md の元）。
@@ -43,9 +44,13 @@ MAJOR = [
 SUITS = ["Wands", "Cups", "Swords", "Pentacles"]
 COURT = {1: "Ace", 11: "Page", 12: "Knight", 13: "Queen", 14: "King"}
 
+# 元は FLAC だが、Commons が自動で作る MP3 版（同じ録音・同じライセンス）を取る。5 曲で 52 MB → 約 1/4
 MUSIC = {
-    "gymnopedie1.flac": "File:Satie Gymnopedie No 1 performed by Michael Laucke.flac",
-    "gymnopedie2.flac": "File:Satie Gymnopedie No 2 performed by Michael Laucke.flac",
+    "gymnopedie1.mp3": "File:Satie Gymnopedie No 1 performed by Michael Laucke.flac",
+    "gymnopedie2.mp3": "File:Satie Gymnopedie No 2 performed by Michael Laucke.flac",
+    "debussy_terrasse.mp3": "File:Claude Debussy - Préludes (Livre II) - VII. La Terrasse des audiences du clair de lune (Marcelle Meyer, 1956).flac",
+    "nocturne_op72_1.mp3": "File:Chopin - Nocturne No. 19 in E minor, Op. 72 No. 1 (Luke Faulkner).flac",
+    "nocturne_op55_2.mp3": "File:Chopin - Nocturne No. 16 in E-flat major, Op. 55 No. 2 (Xuan He).flac",
 }
 
 FONT_BASE = "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/"
@@ -125,6 +130,25 @@ def image_info(titles: list[str], width: int | None) -> dict[str, dict]:
     return result
 
 
+def mp3_urls(titles: list[str]) -> dict[str, str]:
+    """音声のファイル名 → Commons が作った MP3 版の URL。"""
+    params = {
+        "action": "query", "format": "json", "prop": "videoinfo",
+        "titles": "|".join(titles), "viprop": "derivatives",
+    }
+    data = json.loads(http_get(API + "?" + urllib.parse.urlencode(params)))
+    normalized = {n["to"]: n["from"] for n in data["query"].get("normalized", [])}
+    result: dict[str, str] = {}
+    for page in data["query"]["pages"].values():
+        title = normalized.get(page["title"], page["title"])
+        for derivative in page.get("videoinfo", [{}])[0].get("derivatives", []):
+            if derivative.get("type", "").startswith("audio/mpeg"):
+                result[title] = derivative["src"]
+        if title not in result:
+            raise RuntimeError(f"MP3 版が無い: {title}")
+    return result
+
+
 def meta(info: dict, key: str) -> str:
     return (info.get("extmetadata", {}).get(key, {}) or {}).get("value", "")
 
@@ -171,16 +195,22 @@ def main() -> int:
 
     # --- BGM ---
     infos = image_info(list(MUSIC.values()), None)
+    mp3 = mp3_urls(list(MUSIC.values()))
     for name, title in MUSIC.items():
         out = MUSIC_DIR / name
         info = infos[title]
         if force or not out.exists():
-            print(f"[music] {title} ({info['size'] // 1024} KB)", flush=True)
-            out.write_bytes(http_get(info["url"]))
+            print(f"[music] {title} (MP3 版)", flush=True)
+            out.write_bytes(http_get(mp3[title]))
+            time.sleep(0.5)
         sources[f"Assets/Music/{name}"] = {
             "title": title, "page": info["descriptionurl"], "license": meta(info, "LicenseShortName"),
             "credit": meta(info, "Credit"), "date": meta(info, "DateTimeOriginal"),
+            "format": "MP3 transcode by Wikimedia Commons",
         }
+    # 前に取った FLAC 版の記録は外す（ファイルは手で消す）
+    for key in [k for k in sources if k.startswith("Assets/Music/") and k.endswith(".flac")]:
+        del sources[key]
 
     # --- 書体 ---
     fetch_fonts(force, sources)

@@ -441,6 +441,17 @@ def make_slip(kind: str, seed: int) -> Image.Image:
     return rotate_rgba(drop_shadow(pad(img, 10), offset=(2, 5), blur=5), tilt)
 
 
+def make_chip(seed: int) -> Image.Image:
+    """設定の選択肢の小さな札。縁飾りは付けず、細い金の縁だけ（小さくても紙の面が残るように）。"""
+    rng = random.Random(seed)
+    w, h = 132, 54
+    pts = [(4, 5), (w - 6, 3), (w - 4, h - 5), (5, h - 4)]
+    poly = wobbly_poly(pts, 1.0, rng)
+    img = parchment((w, h), poly, rng, tint=(214, 192, 152), stains=1, burn=10)
+    img = gold_frame(img, pts, 5, rng, double=False, ornaments=False)
+    return drop_shadow(pad(img, 6), offset=(1, 3), blur=3, alpha=0.45)
+
+
 def make_name_tag(seed: int) -> Image.Image:
     """紐で吊った小さな名札（ポジション名用）。紐は上にのびる。"""
     rng = random.Random(seed)
@@ -537,6 +548,39 @@ def make_smoke(seed: int) -> Image.Image:
     return out
 
 
+def make_spark(size: int = 64) -> Image.Image:
+    """火花の粒子。白い芯から四方に細い光の筋（加算で金色に染めて使う）。"""
+    c = size / 2
+    img = Image.new("L", (size, size), 0)
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            dx, dy = (x + 0.5 - c) / c, (y + 0.5 - c) / c
+            r = math.hypot(dx, dy)
+            core = max(0.0, 1.0 - r / 0.32) ** 2
+            # 縦横の筋と、細い斜めの筋
+            streak = max(0.0, 1.0 - abs(dx) * 14) * max(0.0, 1.0 - abs(dy)) + max(0.0, 1.0 - abs(dy) * 14) * max(0.0, 1.0 - abs(dx))
+            diag = (max(0.0, 1.0 - abs(dx - dy) * 10) + max(0.0, 1.0 - abs(dx + dy) * 10)) * max(0.0, 1.0 - r) * 0.45
+            px[x, y] = int(min(1.0, core + streak * 0.85 + diag) * 255)
+    out = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    out.putalpha(img)
+    return out
+
+
+def make_ember(size: int = 64) -> Image.Image:
+    """火の粉・漂う光の粒子。やわらかく丸い光。"""
+    c = size / 2
+    img = Image.new("L", (size, size), 0)
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            r = math.hypot(x + 0.5 - c, y + 0.5 - c) / c
+            px[x, y] = int(max(0.0, 1.0 - r) ** 2.2 * 255)
+    out = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    out.putalpha(img)
+    return out
+
+
 def make_glint() -> Image.Image:
     """金の縁を流れる光（横長の柔らかい帯。少し斜め）。"""
     w, h = 96, 256
@@ -617,6 +661,8 @@ def main() -> int:
         "panel_result": make_panel("result", 420, 500, 11, tilt=1.6, notch=True),
         "panel_title": make_panel("title", 520, 200, 23, tilt=-2.2),
         "panel_small": make_panel("small", 300, 150, 37, tilt=2.8),
+        "panel_options": make_panel("options", 720, 540, 47, tilt=-1.1),
+        "chip": make_chip(53),
         "charm_oracle": make_spread_charm("oracle", 101),
         "charm_three": make_spread_charm("three", 202),
         "charm_celtic": make_spread_charm("celtic", 303),
@@ -632,6 +678,8 @@ def main() -> int:
         "dust": make_soft_dot(),
         "smoke": make_smoke(3),
         "glint": make_glint(),
+        "spark": make_spark(),
+        "ember": make_ember(),
     }
     for name, img in out.items():
         img.save(UI_DIR / f"{name}.png", optimize=True)
@@ -646,7 +694,7 @@ def main() -> int:
         row_h = 0
         for name, img in out.items():
             im = img.copy()
-            if name in ("dust", "glint", "smoke"):
+            if name in ("dust", "glint", "smoke", "spark", "ember"):
                 bg = Image.new("RGBA", im.size, (24, 20, 34, 255))
                 bg.alpha_composite(im)
                 im = bg

@@ -2,6 +2,7 @@
 //! @file   CameraRig.cpp
 //! @brief  卓を見下ろすカメラの寄り引きの実装
 //----------------------------------------------------------------------------
+#include <Game/Options.hpp>
 #include <Table/CameraRig.hpp>
 
 #include <Game/Tuning.hpp>
@@ -51,13 +52,15 @@ namespace Tarot {
                 const float rate = 1.0f - std::exp(-rig.sharpness * deltaTime);
                 rig.focus        = hlslpp::lerp(rig.focus, rig.targetFocus, hlslpp::float3(rate));
                 rig.distance += (rig.targetDistance - rig.distance) * rate;
+                rig.zoomPunch *= std::exp(-2.2f * deltaTime);
 
                 // 息をするようなごく小さな漂い（周期のそろわない sin を重ねる）
                 rig.time += deltaTime;
                 const hlslpp::float3 drift(0.012f * std::sin(rig.time * 0.37f) + 0.006f * std::sin(rig.time * 0.91f),
                                            0.008f * std::sin(rig.time * 0.53f), 0.010f * std::sin(rig.time * 0.29f + 1.3f));
 
-                transform.position  = RigEye(rig.focus, rig.distance, rig.pitch) + drift * rig.distance * 0.3f;
+                const float driftScale = CurrentOptions().cameraDrift ? 0.3f : 0.0f;    // 設定で切れる
+                transform.position  = RigEye(rig.focus, rig.distance * (1.0f - rig.zoomPunch), rig.pitch) + drift * rig.distance * driftScale;
                 transform.dirty     = true;
                 camera.useLookAt    = true;
                 camera.lookAtTarget = rig.focus;
