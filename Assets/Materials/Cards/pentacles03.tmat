@@ -1,0 +1,7 @@
+# 自動生成（Tools/fetch_assets.py）。古い紙の質感: 金属感なし・ざらつき強め
+ShadingModel = PBR
+BaseColor    = 1, 1, 1, 1
+Metallic     = 0
+Roughness    = 0.85
+Specular     = 0.3
+AlbedoMap    = Assets/Textures/Cards/pentacles03.jpg

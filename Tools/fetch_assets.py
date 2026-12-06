@@ -1,0 +1,167 @@
+"""Wikimedia Commons からカードの絵と BGM を取得し、カードの .tmat を生成する。
+
+    python -I Tools/fetch_assets.py            足りない物だけ取得する
+    python -I Tools/fetch_assets.py --force    全部取り直す
+
+カード: 「RWS Tarot 1910」の 78 枚（Pamela Colman Smith, 1910, Public domain）
+BGM   : Michael Laucke による Satie「ジムノペディ」第1番・第2番の録音（Public domain）
+
+取得した各ファイルの出典・作者・ライセンスは Tools/asset_sources.json に書き出す（CREDITS.md の元）。
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+CARD_DIR = ROOT / "Assets" / "Textures" / "Cards"
+MAT_DIR = ROOT / "Assets" / "Materials" / "Cards"
+MUSIC_DIR = ROOT / "Assets" / "Music"
+SOURCES = ROOT / "Tools" / "asset_sources.json"
+
+API = "https://commons.wikimedia.org/w/api.php"
+HEADERS = {"User-Agent": "TarotAssetFetcher/0.1 (personal hobby project)"}
+CARD_WIDTH = 600  # 3D の卓で見るには十分。縦は元の比率（約 1.68 倍）
+
+MAJOR = [
+    "The Fool", "The Magician", "The High Priestess", "The Empress", "The Emperor",
+    "The Hierophant", "The Lovers", "The Chariot", "Strength", "The Hermit",
+    "Wheel of Fortune", "Justice", "The Hanged Man", "Death", "Temperance",
+    "The Devil", "The Tower", "The Star", "The Moon", "The Sun", "Judgement", "The World",
+]
+SUITS = ["Wands", "Cups", "Swords", "Pentacles"]
+COURT = {1: "Ace", 11: "Page", 12: "Knight", 13: "Queen", 14: "King"}
+
+MUSIC = {
+    "gymnopedie1.flac": "File:Satie Gymnopedie No 1 performed by Michael Laucke.flac",
+    "gymnopedie2.flac": "File:Satie Gymnopedie No 2 performed by Michael Laucke.flac",
+}
+
+
+def card_titles() -> dict[str, str]:
+    """カード ID → Commons のファイル名。ID はゲーム側の CardData と揃える。"""
+    titles: dict[str, str] = {}
+    for i, name in enumerate(MAJOR):
+        titles[f"major{i:02d}"] = f"File:RWS Tarot 1910 - {i:02d} {name}.png"
+    for suit in SUITS:
+        for n in range(1, 15):
+            suffix = f" ({COURT[n]})" if n in COURT else ""
+            titles[f"{suit.lower()}{n:02d}"] = f"File:RWS Tarot 1910 - {suit} {n:02d}{suffix}.png"
+    return titles
+
+
+def http_get(url: str) -> bytes:
+    """429 / 5xx は待ってやり直す。"""
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 429 or e.code >= 500:
+                wait = int(e.headers.get("Retry-After") or 0) or 5 * (attempt + 1)
+                print(f"  HTTP {e.code}, {wait}s 待ってやり直し", flush=True)
+                time.sleep(wait)
+                continue
+            raise
+    raise RuntimeError(f"取得に失敗: {url}")
+
+
+def image_info(titles: list[str], width: int | None) -> dict[str, dict]:
+    """ファイル名 → imageinfo（50 件ずつ問い合わせる）。"""
+    result: dict[str, dict] = {}
+    for i in range(0, len(titles), 50):
+        params = {
+            "action": "query", "format": "json", "prop": "imageinfo",
+            "titles": "|".join(titles[i:i + 50]),
+            "iiprop": "url|size|extmetadata",
+        }
+        if width:
+            params["iiurlwidth"] = str(width)
+        data = json.loads(http_get(API + "?" + urllib.parse.urlencode(params)))
+        normalized = {n["to"]: n["from"] for n in data["query"].get("normalized", [])}
+        for page in data["query"]["pages"].values():
+            title = normalized.get(page["title"], page["title"])
+            if "imageinfo" not in page:
+                raise RuntimeError(f"Commons に無い: {title}")
+            result[title] = page["imageinfo"][0]
+        time.sleep(1)
+    return result
+
+
+def meta(info: dict, key: str) -> str:
+    return (info.get("extmetadata", {}).get(key, {}) or {}).get("value", "")
+
+
+def write_tmat(card_id: str) -> None:
+    MAT_DIR.mkdir(parents=True, exist_ok=True)
+    (MAT_DIR / f"{card_id}.tmat").write_text(
+        "# 自動生成（Tools/fetch_assets.py）。古い紙の質感: 金属感なし・ざらつき強め\n"
+        "ShadingModel = PBR\n"
+        "BaseColor    = 1, 1, 1, 1\n"
+        "Metallic     = 0\n"
+        "Roughness    = 0.85\n"
+        "Specular     = 0.3\n"
+        f"AlbedoMap    = Assets/Textures/Cards/{card_id}.jpg\n",
+        encoding="utf-8",
+    )
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    force = "--force" in sys.argv
+    CARD_DIR.mkdir(parents=True, exist_ok=True)
+    MUSIC_DIR.mkdir(parents=True, exist_ok=True)
+    sources: dict[str, dict] = json.loads(SOURCES.read_text(encoding="utf-8")) if SOURCES.exists() else {}
+
+    # --- カード ---
+    titles = card_titles()
+    infos = image_info(list(titles.values()), CARD_WIDTH)
+    for n, (card_id, title) in enumerate(titles.items(), 1):
+        out = CARD_DIR / f"{card_id}.jpg"
+        info = infos[title]
+        if force or not out.exists():
+            print(f"[{n:2d}/78] {title}", flush=True)
+            img = Image.open(io.BytesIO(http_get(info["thumburl"]))).convert("RGB")
+            if img.width != CARD_WIDTH:
+                img = img.resize((CARD_WIDTH, round(img.height * CARD_WIDTH / img.width)), Image.LANCZOS)
+            img.save(out, "JPEG", quality=88, optimize=True)
+            time.sleep(0.5)
+        write_tmat(card_id)
+        sources[f"Assets/Textures/Cards/{card_id}.jpg"] = {
+            "title": title, "page": info["descriptionurl"], "license": meta(info, "LicenseShortName"),
+            "credit": meta(info, "Credit"), "date": meta(info, "DateTimeOriginal"),
+        }
+
+    # --- BGM ---
+    infos = image_info(list(MUSIC.values()), None)
+    for name, title in MUSIC.items():
+        out = MUSIC_DIR / name
+        info = infos[title]
+        if force or not out.exists():
+            print(f"[music] {title} ({info['size'] // 1024} KB)", flush=True)
+            out.write_bytes(http_get(info["url"]))
+        sources[f"Assets/Music/{name}"] = {
+            "title": title, "page": info["descriptionurl"], "license": meta(info, "LicenseShortName"),
+            "credit": meta(info, "Credit"), "date": meta(info, "DateTimeOriginal"),
+        }
+
+    SOURCES.write_text(json.dumps(sources, ensure_ascii=False, indent=2), encoding="utf-8")
+    bad = {k: v["license"] for k, v in sources.items() if v["license"] not in ("Public domain", "CC0")}
+    if bad:
+        print("!! PD / CC0 でない素材があります:", bad)
+        return 1
+    print(f"完了: カード {len(titles)} 枚, BGM {len(MUSIC)} 曲（すべて PD / CC0）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

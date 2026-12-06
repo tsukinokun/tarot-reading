@@ -1,0 +1,14 @@
+# ビルド生成物
+.build/
+bin/
+bin-int/
+packages/
+.vs/
+
+# 実行時に生成されるもの
+Logs/
+Cache/
+
+# 素材取得・生成の作業フォルダ
+Tools/raw/
+Tools/__pycache__/

@@ -1,0 +1,7 @@
+# カードの裏面（Tools/gen_ui.py が描いた back.jpg）
+ShadingModel = PBR
+BaseColor    = 1, 1, 1, 1
+Metallic     = 0
+Roughness    = 0.7
+Specular     = 0.4
+AlbedoMap    = Assets/Textures/Cards/back.jpg

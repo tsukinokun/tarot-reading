@@ -1,0 +1,7 @@
+# 卓のビロード。光をほとんど返さない
+ShadingModel = PBR
+BaseColor    = 1, 1, 1, 1
+Metallic     = 0
+Roughness    = 0.95
+Specular     = 0.15
+AlbedoMap    = Assets/Textures/Table/velvet.jpg
